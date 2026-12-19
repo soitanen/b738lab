@@ -247,13 +247,74 @@
               <button id="btn-trim-down" title="Триммер от себя (пикирование): щелчок — шаг 0.25 ед., удержание — плавно; клавиша [">▼ От себя</button>
             </div>
           </div>
-          <div class="btn-col">
-            <button id="btn-flaps">Закрылки 5° (F)</button>
-            <button id="btn-gear">Шасси выпущены (G)</button>
-            <button id="btn-brakes">Тормоза: выкл (B)</button>
+          <div class="flap-block">
+            <div class="flap-indicator" id="flap-indicator" title="Указатель положения закрылок">
+              <svg viewBox="0 0 200 200" role="img" aria-label="Указатель положения закрылок">
+                <defs>
+                  <radialGradient id="flapBezel" cx="36%" cy="28%" r="78%">
+                    <stop offset="0%" stop-color="#c3ccd5"/>
+                    <stop offset="45%" stop-color="#8a95a1"/>
+                    <stop offset="100%" stop-color="#4b545e"/>
+                  </radialGradient>
+                  <radialGradient id="flapFace" cx="50%" cy="42%" r="68%">
+                    <stop offset="0%" stop-color="#2b3036"/>
+                    <stop offset="65%" stop-color="#171a1e"/>
+                    <stop offset="100%" stop-color="#0b0d10"/>
+                  </radialGradient>
+                  <radialGradient id="flapHub" cx="38%" cy="32%" r="75%">
+                    <stop offset="0%" stop-color="#59626c"/>
+                    <stop offset="55%" stop-color="#2c3238"/>
+                    <stop offset="100%" stop-color="#111418"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="100" cy="100" r="98" fill="url(#flapBezel)" stroke="#3f4750" stroke-width="2"/>
+                <circle cx="100" cy="100" r="88" fill="url(#flapFace)" stroke="#080a0c" stroke-width="2"/>
+                <g class="flap-scale" fill="#f2f4f6" text-anchor="middle" dominant-baseline="central"
+                   font-family="Arial, Helvetica, sans-serif" font-weight="700">
+                  <g stroke="#f2f4f6" stroke-width="9" stroke-linecap="round">
+                    <line x1="29.0" y1="100.0" x2="16.0" y2="100.0"/>
+                    <line x1="41.0" y1="60.6" x2="30.2" y2="53.3"/>
+                    <line x1="72.8" y1="34.4" x2="67.9" y2="22.4"/>
+                    <line x1="113.9" y1="30.4" x2="116.4" y2="17.6"/>
+                    <line x1="150.2" y1="49.8" x2="159.4" y2="40.6"/>
+                    <line x1="169.6" y1="86.1" x2="182.4" y2="83.6"/>
+                    <line x1="165.6" y1="127.2" x2="177.6" y2="132.1"/>
+                    <line x1="139.4" y1="159.0" x2="146.7" y2="169.8"/>
+                    <line x1="100.0" y1="171.0" x2="100.0" y2="184.0"/>
+                  </g>
+                  <text x="40.0" y="100.0" font-size="14">UP</text>
+                  <text x="48.4" y="65.6" font-size="16">1</text>
+                  <text x="76.3" y="42.7" font-size="16">2</text>
+                  <text x="112.1" y="39.2" font-size="16">5</text>
+                  <text x="143.8" y="56.2" font-size="15">10</text>
+                  <text x="160.8" y="87.9" font-size="15">15</text>
+                  <text x="157.3" y="123.7" font-size="15">25</text>
+                  <text x="134.4" y="151.6" font-size="15">30</text>
+                  <text x="100.0" y="162.0" font-size="15">40</text>
+                  <text x="50" y="137" font-size="9.5" letter-spacing=".4">FLAPS</text>
+                </g>
+                <g id="flap-pointer" transform="rotate(0 100 100)">
+                  <path d="M54 100 L82 94 L104 96 L104 104 L82 106 Z" fill="#f4f6f8" stroke="#cfd6dd" stroke-width="1"/>
+                  <path d="M68 100 L82 97.5 L82 102.5 Z" fill="#20252a"/>
+                </g>
+                <circle cx="100" cy="100" r="21" fill="url(#flapHub)" stroke="#090b0e" stroke-width="2"/>
+                <circle cx="100" cy="100" r="12" fill="#1c2024" stroke="#3c444c" stroke-width="1"/>
+              </svg>
+              <div class="le-annuns">
+                <div class="le-annun transit" id="le-transit" title="L.E. FLAPS TRANSIT — закрылки в движении">L.E. FLAPS<br>TRANSIT</div>
+                <div class="le-annun ext" id="le-ext" title="L.E. FLAPS EXT — предкрылки полностью выпущены">L.E. FLAPS<br>EXT</div>
+              </div>
+            </div>
+            <div class="btn-col flap-btns">
+              <div class="slabel">ЗАКРЫЛКИ · <span id="flap-cur">0°</span></div>
+              <button id="btn-flaps-ext" title="Выпустить закрылки на следующее положение (клавиша F)">Закрылки ▲ (F)</button>
+              <button id="btn-flaps-retr" title="Убрать закрылки на предыдущее положение (Shift+F)">Закрылки ▼ (Shift+F)</button>
+              <button id="btn-gear">Шасси выпущены (G)</button>
+              <button id="btn-brakes">Тормоза: выкл (B)</button>
+            </div>
           </div>
         </div>
-        <div class="hint">W/S — тангаж · A/D — крен · Q/E — рыскание · PgUp/PgDn — тяга · [ / ] — триммер руля высоты (от себя / на себя) · F — закрылки · G — шасси · B — тормоза · P — пауза · R — сброс</div>
+        <div class="hint">W/S — тангаж · A/D — крен · Q/E — рыскание · PgUp/PgDn — тяга · [ / ] — триммер руля высоты (от себя / на себя) · F — закрылки выпуск · Shift+F — закрылки уборка · G — шасси · B — тормоза · P — пауза · R — сброс</div>
       </div>
     </div>
   </section>

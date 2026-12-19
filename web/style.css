@@ -107,6 +107,34 @@ button:hover { border-color: #f0b400; }
 input[type=range] { width: 100%; accent-color: #f0b400; }
 .btn-col { display: flex; flex-direction: column; gap: 4px; }
 .btn-col button { font-size: 12px; padding: 3px 8px; }
+.btn-col button:disabled { opacity: .4; cursor: not-allowed; }
+.btn-col button:disabled:hover { border-color: #2b3c4f; }
+.flap-block {
+  display: flex; align-items: flex-start; gap: 9px; flex: 0 0 auto;
+  padding-left: 9px; border-left: 1px solid #1c2a3a;
+}
+.flap-indicator { width: 122px; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 auto; }
+.flap-indicator svg { width: 118px; height: 118px; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
+.flap-scale { user-select: none; pointer-events: none; }
+.le-annuns { display: flex; gap: 4px; width: 100%; }
+.le-annun {
+  flex: 1 1 0; min-width: 0; height: 29px; display: flex; align-items: center; justify-content: center;
+  text-align: center; font-size: 7.2px; font-weight: 800; line-height: 1.18; letter-spacing: .35px;
+  color: #515860; background: linear-gradient(180deg, #2a2e33 0%, #1a1d20 100%);
+  border: 2px solid #4d555e; border-radius: 3px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .06);
+  transition: background .15s, color .15s, box-shadow .15s, border-color .15s;
+}
+.le-annun.transit.on {
+  color: #241700; background: linear-gradient(180deg, #ffc22e, #f0a000); border-color: #8f6700;
+  box-shadow: 0 0 9px rgba(255, 183, 0, .65), inset 0 1px 2px rgba(0, 0, 0, .35);
+}
+.le-annun.ext.on {
+  color: #04130a; background: linear-gradient(180deg, #54e884, #2fc762); border-color: #1c7a3b;
+  box-shadow: 0 0 9px rgba(57, 255, 106, .5), inset 0 1px 2px rgba(0, 0, 0, .35);
+}
+.flap-btns { min-width: 152px; }
+.flap-btns .slabel { margin-bottom: 1px; }
 .hint { color: #55677a; font-size: 11px; margin-top: 4px; }
 
 /* ---------------- QTG ---------------- */

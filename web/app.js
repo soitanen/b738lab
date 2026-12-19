@@ -22,7 +22,15 @@ const st = {
 };
 
 const FLAP_DEG = [0, 1, 2, 5, 10, 15, 25, 30, 40];
-const flapDeg = (c) => FLAP_DEG[Math.max(0, Math.min(8, Math.round((c || 0) * 8)))];
+const flapIndex = (c) => Math.max(0, Math.min(8, Math.round((c || 0) * 8)));
+const flapDeg = (c) => FLAP_DEG[flapIndex(c)];
+// Углы шкалы прибора положения закрылок (стандартные математические, против часовой
+// стрелки, 0° — вправо): UP слева (180°) → по часовой стрелке через верх к 40 (внизу).
+const FLAP_SCALE = [
+  { deg: 0, ang: 180 }, { deg: 1, ang: 146.25 }, { deg: 2, ang: 112.5 }, { deg: 5, ang: 78.75 },
+  { deg: 10, ang: 45 }, { deg: 15, ang: 11.25 }, { deg: 25, ang: -22.5 }, { deg: 30, ang: -56.25 },
+  { deg: 40, ang: -90 },
+];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = (v) => Number(v || 0);
 
@@ -360,7 +368,50 @@ function applyState(s) {
 
   updateSide(st.tel);
   updateControlsUi();
+  updateFlapIndicator();
   stepAutopilot(s);
+}
+
+// ---------------------------------------------------------------- закрылки: выпуск/уборка и прибор
+// Клик/клавиша двигает задатчик ровно на одну позицию (UP,1,2,5,10,15,25,30,40)
+// без перескока с 40 на 0. Сервер получает абсолютное значение flap (0..1).
+function flapStep(dir) {
+  const cur = flapIndex(st.controls.flap);
+  const next = clamp(cur + dir, 0, 8);
+  if (next === cur) return;
+  st.controls.flap = next / 8;      // оптимистично, чтобы частые клики не терялись до опроса
+  updateControlsUi();
+  updateFlapIndicator();
+  post({ flap: next / 8 });
+}
+
+// Прибор положения закрылок (круговая шкала + L.E. FLAPS TRANSIT/EXT):
+// стрелка плавно следует за фактическим flapDeg из телеметрии, TRANSIT горит,
+// пока фактические закрылки не дошли до заданной позиции, EXT — когда
+// предкрылки полностью выпущены (закрылки ≥ 5° и движение завершено).
+function updateFlapIndicator() {
+  const t = st.tel || {}, c = st.controls || {};
+  const actual = clamp(num(t.flapDeg), 0, 40);
+  const idx = flapIndex(c.flap);
+  const targetDeg = FLAP_DEG[idx];
+  let i = 0;
+  while (i < FLAP_SCALE.length - 2 && actual > FLAP_SCALE[i + 1].deg) i++;
+  const p0 = FLAP_SCALE[i], p1 = FLAP_SCALE[i + 1];
+  const frac = clamp((actual - p0.deg) / Math.max(0.001, p1.deg - p0.deg), 0, 1);
+  const ang = p0.ang + (p1.ang - p0.ang) * frac;
+  const ptr = $("flap-pointer");
+  if (ptr) ptr.setAttribute("transform", `rotate(${(180 - ang).toFixed(1)} 100 100)`);
+  const transit = Math.abs(actual - targetDeg) > 0.35;
+  const ext = !transit && targetDeg >= 5 && actual >= 4.5;
+  $("le-transit").classList.toggle("on", transit);
+  $("le-ext").classList.toggle("on", ext);
+  const cur = $("flap-cur");
+  if (cur) cur.textContent = Math.round(actual) + "°";
+  const ind = $("flap-indicator");
+  if (ind) {
+    ind.title = `Закрылки: факт ${actual.toFixed(1)}° · задано ${targetDeg}°` +
+      (transit ? " · TRANSIT (перекладка)" : "") + (ext ? " · L.E. FLAPS EXT" : "");
+  }
 }
 
 // ---------------------------------------------------------------- автопилот MCP
@@ -485,7 +536,15 @@ function updateControlsUi() {
   $("s-yaw-v").textContent = c.yaw.toFixed(2);
   $("v-ts").textContent = String(st.timeScale);
 
-  $("btn-flaps").textContent = "Закрылки " + flapDeg(c.flap) + "° (F)";
+  const idx = flapIndex(c.flap);
+  const extBtn = $("btn-flaps-ext"), retrBtn = $("btn-flaps-retr");
+  const hasExt = idx < 8, hasRetr = idx > 0;
+  extBtn.disabled = !hasExt;
+  extBtn.textContent = hasExt ? `Закрылки ▲ ${FLAP_DEG[idx + 1]}° (F)` : "Закрылки ▲ — (F)";
+  extBtn.title = hasExt ? `Выпустить закрылки: ${FLAP_DEG[idx]}° → ${FLAP_DEG[idx + 1]}° (клавиша F)` : "Закрылки уже полностью выпущены (40°)";
+  retrBtn.disabled = !hasRetr;
+  retrBtn.textContent = hasRetr ? `Закрылки ▼ ${FLAP_DEG[idx - 1]}° (Shift+F)` : "Закрылки ▼ — (Shift+F)";
+  retrBtn.title = hasRetr ? `Убрать закрылки: ${FLAP_DEG[idx]}° → ${FLAP_DEG[idx - 1]}° (клавиши Shift+F)` : "Закрылки уже полностью убраны (UP)";
   $("btn-gear").textContent = (c.gear ? "Шасси выпущены" : "Шасси убраны") + " (G)";
   $("btn-brakes").textContent = "Тормоза: " + (c.brakes ? "ВКЛ" : "выкл") + " (B)";
 }
@@ -575,7 +634,8 @@ for (const [id, dir] of [["btn-trim-up", 1], ["btn-trim-down", -1]]) {
 window.addEventListener("pointerup", () => stopTrim());
 window.addEventListener("blur", () => stopTrim());
 
-$("btn-flaps").addEventListener("click", () => post({ action: "cycleFlaps" }));
+$("btn-flaps-ext").addEventListener("click", () => flapStep(1));
+$("btn-flaps-retr").addEventListener("click", () => flapStep(-1));
 $("btn-gear").addEventListener("click", () => post({ gear: !st.controls.gear }));
 $("btn-brakes").addEventListener("click", () => post({ brakes: !st.controls.brakes }));
 $("btn-pause").addEventListener("click", () => post({ action: "togglePause" }));
@@ -624,7 +684,7 @@ window.addEventListener("keydown", (e) => {
   case "thr-":   post({ throttle: clamp(num(c.throttle) - 0.05, 0, 1) }); break;
   case "trimUp":   startTrim(1); break;
   case "trimDown": startTrim(-1); break;
-  case "flaps":  post({ action: "cycleFlaps" }); break;
+  case "flaps":  flapStep(e.shiftKey ? -1 : 1); break;
   case "gear":   post({ gear: !c.gear }); break;
   case "brakes": post({ brakes: !c.brakes }); break;
   case "pause":  post({ action: "togglePause" }); break;
