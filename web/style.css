@@ -306,6 +306,9 @@ input[type=range] { width: 100%; accent-color: #f0b400; }
   background: linear-gradient(180deg, #7c1c18, #4a0f0c);
 }
 .mcp-hint { color: #6d7b89; font-size: 9.5px; line-height: 1.25; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mcp-cfg { color: #7fc396; cursor: help; }
+.mcp-cfg.warn { color: #f0b400; }
+.mcp-hint-sep { color: #55636f; }
 .mcp-g-course .mcp-knob { margin-top: 1px; }
 
 @media (max-height: 700px) {

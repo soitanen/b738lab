@@ -1,0 +1,92 @@
+# a/p and a/t config
+# ApRoll -> cmd
+# targetRollRate = (targetRoll - currentRoll) * ApRollModeSns
+system.config.ApRollModeSns = 0.5
+# rollRateErr = targetRollRate - _rollRate;
+# _rollIntegral += rollRateErr * ApRollModeI * elapsedMilliseconds
+system.config.ApRollModeI = 0.08
+# apRollCmd = rollRateErr * ApRollModeP + _rollIntegral
+system.config.ApRollModeP = 0.01
+# targetRoll = Range(delta * ApRollDeltaK, -bankLimit, bankLimit)
+# formatA can be a single value, example: 0.1
+# formatB ias1: p1, ias2: p2, ias3: p3, example: 140: 0.7, 280: 0.3, 340: 0.05
+system.config.ApRollDeltaK = 140: 0.75, 170: 0.87, 220: 1.5, 250: 1.85, 320: 2.3
+# ap roll cmd range
+system.ApRollCmdFlapsUp = 0.35
+system.ApRollCmdFlapsDn = 0.5
+
+# ApPitch -> cmd
+# targetCStar = (targetPitch - currentPitch) * ApPitchModeSns
+system.config.ApPitchModeSns = 0.1
+# pitchRateErr = targetCStar - cStar * ApPitchModeCsw
+system.config.ApPitchModeCsw = 0.5
+# _pitchIntegral += pitchRateErr * ApPitchModeI * elapsedMilliseconds
+# formatA can be a single value, example: 0.1
+# formatB ias1: i1, ias2: i2, ias3: i3, example: 140: 0.7, 280: 0.3, 340: 0.05
+system.config.ApPitchModeI = 140: 1.633, 160: 1.417, 180: 1.221, 200: 1.05, 220: 0.881, 240: 0.745, 260: 0.643, 280: 0.542, 300: 0.474, 320: 0.412, 340: 0.377
+# apPitchCmd = pitchRateErr * ApPitchModeP + _pitchIntegral
+# formatA can be a single value, example: 0.1
+# formatB ias1: p1, ias2: p2, ias3: p3, example: 140: 0.7, 280: 0.3, 340: 0.05
+system.config.ApPitchModeP = 140: 1.084, 160: 0.941, 180: 0.810, 200: 0.693, 220: 0.59, 240: 0.5, 260: 0.423, 280: 0.36, 300: 0.31, 320: 0.274, 340: 0.251
+# stab trim threshold
+system.config.ApTrimThreshold = 0.015
+
+# G/S -> v/s
+# baseVs = (groundSpeed * cos(_180(course - magTrack) * PI / 180)) * tan(_stdGs * PI / 180) * 101.0696354508;
+# _stdGs -= glideslope * ApGsModeI * elapsedMilliseconds
+system.config.ApGsModeI = 0.08
+# targetVS = baseVs + range(glideslope * ApGsModeP, -300, 300) - range(_gsRate * ApGsModeD, -300, 300)
+system.config.ApGsModeP = -500
+system.config.ApGsModeD = 1000
+
+# McpSpeed -> v/s
+# targetIasRate = range((targetIas - avrIas - _iasRate * 2) / 3, -3, 3)
+# iasRateErr = targetIasRate - _iasRate
+# targetVs = currentVs - iasRateErr * ApMcpSpdModeP
+system.config.ApMcpSpdModeP = 400
+
+# Vor -> hdg
+# driftAng = magHdg - magTrack
+# p = (dme * 2.116) / (Interpolate_2d(tbl, bankLimit, tas) * systemConfigApVorModeP)
+# p = 90 if no DME
+# deltaTargetHeading = range(driftAng + dataNavLoc * p + _vorRate * ApVorModeD, -30, 30)
+system.config.ApVorModeP = 3
+system.config.ApVorModeD = 600
+
+# Loc -> hdg
+# driftAng = magHdg - magTrack
+# _locIntegral += dataNavLoc * ApLocModeI * elapsedMilliseconds
+# _locIntegral = range(_locIntegral, -1, 1)
+# deltaTargetHeading = range(driftAng + dataNavLoc * ApLocModeP + _locRate * ApLocModeD + _locIntegral, -30, 30)
+system.config.ApLocModeP = 12
+system.config.ApLocModeD = 60
+system.config.ApLocModeI = 0.2
+
+# Lnav -> hdg
+# driftAng = magHdg - magTrack
+# deltaTargetHeading = range(driftAng + _lnavDeviation * ApLnavModeP + _lnavDeviationRate * ApLnavModeD, -75, 75)
+# formatA can be a single value, example: 0.1
+# formatB tas1: p1, tas2: p2, tas3: p3, example: 140: -17, 280: -13, 340: -5
+system.config.ApLnavModeP = 156: -90, 176: -60, 201: -50, 245: -35, 301: -25, 406: -15, 450: -10
+system.config.ApLnavModeD = 156: -600, 176: -400, 201: -400, 245: -200, 301: -180, 406: -120, 450: -90
+
+# AtIas -> targetN1
+# targetIasRate = targetIas - avrIas;
+# targetIasRate *= if (targetIasRate > 0) { AtIasModeSns } else { AtIasModeSns / 2 }
+system.config.AtIasModeSns = 0.1
+# iasRateErr = targetIasRate - _iasRate
+# _iasIntegral += iasRateErr * AtIasModeI * elapsedMilliseconds
+system.config.AtIasModeI = 1.5
+# targetN1 = iasRateErr * AtIasModeP + _iasIntegral
+system.config.AtIasModeP = 18
+
+# AtN1 -> cmd
+# framewidth
+# old value 0.05
+system.config.AtN1ModeFrw = 0.025
+# n1Err = (targetN1 - currentN1) * AtN1ModeSns
+system.config.AtN1ModeSns = 0.05
+# _n1Integral += n1Err * AtN1ModeI * elapsedMilliseconds
+system.config.AtN1ModeI = 0.2
+# throttleCmd = N1ToPos(targetN1) + range(n1Err * AtN1ModeP + _n1Integral, -AtN1ModeFrw, +AtN1ModeFrw)
+system.config.AtN1ModeP = 0.2

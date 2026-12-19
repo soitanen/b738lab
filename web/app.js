@@ -48,6 +48,26 @@ const chart = new Chart($("qtg-chart"));
 const ap = new Autopilot();
 const mcp = new McpPanel(ap);
 
+// Коэффициенты автопилота/автотяги читаются из web/autopilot.txt при каждой
+// загрузке страницы (правится вручную без пересборки; достаточно обновить
+// страницу). Если файла нет — используются встроенные значения по умолчанию.
+async function loadAutopilotConfig() {
+  try {
+    const r = await fetch("autopilot.txt?v=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const text = await r.text();
+    const info = ap.applyConfigText(text, "web/autopilot.txt");
+    console.info(`[MCP] Конфиг автопилота: web/autopilot.txt — применено ${info.applied}/${info.total} параметров` +
+      (info.unknown.length ? `; неизвестные ключи: ${info.unknown.join(", ")}` : "") +
+      (info.errors.length ? `; ошибки: ${info.errors.join("; ")}` : ""));
+    if (info.errors.length) console.warn("[MCP] Ошибки в web/autopilot.txt:", info.errors);
+  } catch (e) {
+    ap.configInfo = { ...ap.configInfo, loaded: false, source: "web/autopilot.txt", error: String((e && e.message) || e) };
+    console.warn("[MCP] web/autopilot.txt не загружен — используются встроенные коэффициенты:", e);
+  }
+  mcp.sync();
+}
+
 // ------------------------------------------------ реальный курс самолёта в JSBSim
 // Сервер b738lab-web при старте/сбросе любого сценария зашивает в начальные
 // условия курс 90° (ic/psi-true-deg=90, attitude/psi-rad=1.57). Для старта на
@@ -989,6 +1009,7 @@ else if (qs.get("page") === "qtg") setTab("qtg");
 else if (qs.get("page") === "props") setTab("props");
 else { scene.resize(); }
 
+await loadAutopilotConfig();
 loadQtg().then(() => { if (qs.get("run") === "all") runAll(); });
 polling = true;
 poll();

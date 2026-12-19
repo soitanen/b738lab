@@ -12,7 +12,7 @@ export class McpPanel {
   constructor(ap) {
     this.ap = ap;
     this.els = {
-      fma: $("mcp-fma"), summary: $("mcp-summary"), nav: $("mcp-nav"),
+      fma: $("mcp-fma"), summary: $("mcp-summary"), nav: $("mcp-nav"), cfg: $("mcp-cfg"),
       apWarn: $("mcp-ap-warn"), atWarn: $("mcp-at-warn"),
       courseA: $("mcp-course-a"), courseB: $("mcp-course-b"),
       heading: $("mcp-heading"), altitude: $("mcp-altitude"),
@@ -256,6 +256,30 @@ export class McpPanel {
       E.nav.textContent = "ILS " + out.navRwy + " · DME " + Number(out.navDme || 0).toFixed(1) + " NM";
     } else {
       E.nav.textContent = "NAV: выберите ВПП";
+    }
+
+    // ---- источник коэффициентов (web/autopilot.txt)
+    if (E.cfg) {
+      const ci = ap.configInfo || {};
+      if (ci.loaded) {
+        const nWarn = (ci.errors ? ci.errors.length : 0) + (ci.unknown ? ci.unknown.length : 0);
+        const src = ci.source || "web/autopilot.txt";
+        E.cfg.textContent = "Конфиг: " + src + (nWarn ? ` (${ci.applied}/${ci.total}, предупреждений: ${nWarn})` : ` (${ci.applied}/${ci.total})`);
+        E.cfg.classList.toggle("warn", nWarn > 0);
+        const details = ["Загружено параметров: " + ci.applied + " из " + ci.total];
+        if (ci.unknown && ci.unknown.length) details.push("Неизвестные ключи: " + ci.unknown.join(", "));
+        if (ci.errors && ci.errors.length) details.push("Ошибки: " + ci.errors.join("; "));
+        details.push("Файл правится вручную; изменения подхватываются после обновления страницы.");
+        E.cfg.title = details.join("\n");
+      } else if (ci.error) {
+        E.cfg.textContent = "Конфиг: web/autopilot.txt не загружен — встроенные значения";
+        E.cfg.classList.add("warn");
+        E.cfg.title = "Не удалось загрузить web/autopilot.txt: " + ci.error + "\nИспользуются встроенные коэффициенты.";
+      } else {
+        E.cfg.textContent = "Конфиг: встроенные значения";
+        E.cfg.classList.remove("warn");
+        E.cfg.title = "web/autopilot.txt ещё не загружен";
+      }
     }
 
     // ---- предупреждения

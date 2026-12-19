@@ -54,7 +54,8 @@ function parseTable(s) {
 }
 
 // ---------------------------------------------------------------- коэффициенты (autopilot.default.txt)
-const CFG = {
+// Значения по умолчанию (используются, если файл web/autopilot.txt недоступен).
+const DEFAULT_CFG = {
   ApRollModeSns: 0.5,
   ApRollModeI: 0.1,
   ApRollModeP: 0.04,
@@ -85,6 +86,81 @@ const CFG = {
   LnavModeP: [[156, -90], [176, -60], [201, -50], [245, -35], [301, -25], [406, -15], [450, -10]],
   LnavModeD: [[156, -600], [176, -400], [201, -400], [245, -200], [301, -180], [406, -120], [450, -90]],
 };
+
+// Соответствие ключей из autopilot.txt (формат extrinofms/autopilot.default.txt)
+// внутренним полям конфигурации. type: 'num' — число, 'table' — число или
+// таблица вида "140: 0.75, 170: 0.87" (линейная интерполяция по x).
+const CFG_KEYS = {
+  'system.config.ApRollModeSns': ['ApRollModeSns', 'num'],
+  'system.config.ApRollModeI': ['ApRollModeI', 'num'],
+  'system.config.ApRollModeP': ['ApRollModeP', 'num'],
+  'system.config.ApRollDeltaK': ['RollDeltaK', 'table'],
+  'system.ApRollCmdFlapsUp': ['ApRollCmdFlapsUp', 'num'],
+  'system.ApRollCmdFlapsDn': ['ApRollCmdFlapsDn', 'num'],
+  'system.config.ApPitchModeSns': ['ApPitchModeSns', 'num'],
+  'system.config.ApPitchModeCsw': ['ApPitchModeCsw', 'num'],
+  'system.config.ApPitchModeI': ['PitchModeI', 'table'],
+  'system.config.ApPitchModeP': ['PitchModeP', 'table'],
+  'system.config.ApTrimThreshold': ['ApTrimThreshold', 'num'],
+  'system.config.ApGsModeI': ['ApGsModeI', 'num'],
+  'system.config.ApGsModeP': ['ApGsModeP', 'num'],
+  'system.config.ApGsModeD': ['ApGsModeD', 'num'],
+  'system.config.ApMcpSpdModeP': ['ApMcpSpdModeP', 'num'],
+  'system.config.ApVorModeP': ['ApVorModeP', 'num'],
+  'system.config.ApVorModeD': ['ApVorModeD', 'num'],
+  'system.config.ApLocModeP': ['ApLocModeP', 'num'],
+  'system.config.ApLocModeD': ['ApLocModeD', 'num'],
+  'system.config.ApLocModeI': ['ApLocModeI', 'num'],
+  'system.config.ApLnavModeP': ['LnavModeP', 'table'],
+  'system.config.ApLnavModeD': ['LnavModeD', 'table'],
+  'system.config.AtIasModeSns': ['AtIasModeSns', 'num'],
+  'system.config.AtIasModeI': ['AtIasModeI', 'num'],
+  'system.config.AtIasModeP': ['AtIasModeP', 'num'],
+  'system.config.AtN1ModeFrw': ['AtN1ModeFrw', 'num'],
+  'system.config.AtN1ModeSns': ['AtN1ModeSns', 'num'],
+  'system.config.AtN1ModeI': ['AtN1ModeI', 'num'],
+  'system.config.AtN1ModeP': ['AtN1ModeP', 'num'],
+};
+const CFG_KEYS_LOWER = Object.fromEntries(Object.entries(CFG_KEYS).map(([k, v]) => [k.toLowerCase(), v]));
+
+function cloneCfg(src) {
+  const out = {};
+  for (const k of Object.keys(src)) {
+    const v = src[k];
+    out[k] = Array.isArray(v) ? v.map((p) => [p[0], p[1]]) : v;
+  }
+  return out;
+}
+
+// Значение коэффициента: число или таблица (интерполяция по x).
+function cfgValue(v, x) {
+  if (typeof v === 'number') return v;
+  if (Array.isArray(v) && v.length) return interp1(v, x);
+  return 0;
+}
+
+function parseCfgValue(raw, type) {
+  const s = String(raw).trim();
+  if (s === '') return null;
+  const numStr = s.includes(':') ? s : s.replace(',', '.');
+  if (type === 'table' && s.includes(':')) {
+    const pairs = [];
+    for (const part of s.split(',')) {
+      const p = part.trim();
+      if (!p) continue;
+      const kv = p.split(':');
+      if (kv.length !== 2) return null;
+      const x = parseFloat(kv[0]), y = parseFloat(kv[1].trim().replace(',', '.'));
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+      pairs.push([x, y]);
+    }
+    if (!pairs.length) return null;
+    pairs.sort((a, b) => a[0] - b[0]);
+    return pairs;
+  }
+  const num = parseFloat(numStr);
+  return Number.isFinite(num) ? num : null;
+}
 
 const FLAPS_TO_GA_SPEED = [[0, 220], [0.125, 200], [0.25, 190], [0.375, 180], [0.5, 180],
   [0.625, 170], [0.75, 160], [0.875, 150], [1, 150]];
@@ -220,6 +296,8 @@ const normHdg = (v) => ((v % 360) + 360) % 360;
 // ================================================================ Autopilot
 export class Autopilot {
   constructor() {
+    this.cfg = cloneCfg(DEFAULT_CFG);
+    this.configInfo = { loaded: false, source: '', applied: 0, total: Object.keys(CFG_KEYS).length, unknown: [], errors: [], keys: [] };
     this.mcp = {
       courseA: 255, courseB: 255, heading: 255, bankLimit: 20,
       altitude: 10000, selVs: 0, cmdIas: 150, cmdMachPct: 78, coActive: false,
@@ -239,6 +317,38 @@ export class Autopilot {
     this.done = false;
     this.fdRoll = 0;
     this.fdPitch = 0;
+  }
+
+  // Загрузить коэффициенты из текста autopilot.txt (формат extrinofms).
+  // Неизвестные ключи и ошибки разбора не ломают автопилот: используются
+  // значения по умолчанию / ранее разобранные строки; подробности — в configInfo.
+  applyConfigText(text, sourceName) {
+    const cfg = cloneCfg(DEFAULT_CFG);
+    const applied = [], unknown = [], errors = [];
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      let line = lines[i].trim();
+      if (!line || line.startsWith('#')) continue;
+      const hash = line.indexOf('#');
+      if (hash >= 0) line = line.slice(0, hash).trim();
+      if (!line) continue;
+      const eq = line.indexOf('=');
+      if (eq < 0) { errors.push(`строка ${i + 1}: нет «=»`); continue; }
+      const key = line.slice(0, eq).trim();
+      const raw = line.slice(eq + 1).trim();
+      const def = CFG_KEYS[key] || CFG_KEYS_LOWER[key.toLowerCase()];
+      if (!def) { unknown.push(key); continue; }
+      const val = parseCfgValue(raw, def[1]);
+      if (val == null) { errors.push(`${key}: не удалось разобрать «${raw}»`); continue; }
+      cfg[def[0]] = val;
+      applied.push(key);
+    }
+    this.cfg = cfg;
+    this.configInfo = {
+      loaded: true, source: sourceName || 'autopilot.txt', applied: applied.length,
+      total: Object.keys(CFG_KEYS).length, unknown, errors, keys: applied,
+    };
+    return this.configInfo;
   }
 
   // Полный сброс состояния автопилота/автотяги (перезагрузка сценария, ВПП).
@@ -773,7 +883,7 @@ export class Autopilot {
     const currRoll = D.rollDeg, currPitch = D.pitchDeg;
     ap.vorOnCourse = Math.abs(D.navLoc) < 0.5 && Math.abs(_180(course - D.magTrack)) < 5;
     const bankLimit = D.radioAlt > 400 ? 30 : 8;
-    const apRollDeltaK = interp1(CFG.RollDeltaK, D.ias);
+    const apRollDeltaK = cfgValue(this.cfg.RollDeltaK, D.ias);
 
     // ---------------- roll modes
     if (S.rollState === 'HdgSel') {
@@ -788,8 +898,8 @@ export class Autopilot {
       const targetHeading = course + S._vorMode(D.navLoc, D.magHdg, D.magTrack, D.navDme, bl, D.tas, dt);
       ap.targetRoll = S._hdgSelMode(targetHeading, bl, D.magHdg, apRollDeltaK);
     } else if (S.rollState === 'Lnav') {
-      const apLnavModeP = interp1(CFG.LnavModeP, D.tas);
-      const apLnavModeD = interp1(CFG.LnavModeD, D.tas);
+      const apLnavModeP = cfgValue(this.cfg.LnavModeP, D.tas);
+      const apLnavModeD = cfgValue(this.cfg.LnavModeD, D.tas);
       const dev = D.lnavDev != null ? D.lnavDev : 0;
       const targetHeading = (D.lnavCourse != null ? D.lnavCourse : D.magHdg) +
         S._lnavMode(dev, D.magHdg, D.magTrack, dt, apLnavModeP, apLnavModeD);
@@ -1036,8 +1146,8 @@ export class Autopilot {
     }
     if (!dontSetCmdRoll) {
       ap.rollCmd = S._apRoll(currRoll, D.flapsActual === 0, ap.vorOnCourse, tRoll, dt,
-        S.rollActState !== 'Off', CFG.ApRollModeSns, CFG.ApRollModeI, CFG.ApRollModeP,
-        CFG.ApRollCmdFlapsUp, CFG.ApRollCmdFlapsDn);
+        S.rollActState !== 'Off', this.cfg.ApRollModeSns, this.cfg.ApRollModeI, this.cfg.ApRollModeP,
+        this.cfg.ApRollCmdFlapsUp, this.cfg.ApRollCmdFlapsDn);
     }
 
     // ---------------- cmd values: pitch
@@ -1051,10 +1161,10 @@ export class Autopilot {
       ap.cwsTargetPitch = null;
     }
     if (!dontSetCmdPitch) {
-      const apPitchModeI = interp1(CFG.PitchModeI, D.ias);
-      const apPitchModeP = interp1(CFG.PitchModeP, D.ias);
+      const apPitchModeI = cfgValue(this.cfg.PitchModeI, D.ias);
+      const apPitchModeP = cfgValue(this.cfg.PitchModeP, D.ias);
       ap.pitchCmd = S._apPitch(currRoll, D.gLoad, currPitch, tPitch, dt,
-        S.pitchActState !== 'Off', CFG.ApPitchModeSns, CFG.ApPitchModeCsw, apPitchModeI, apPitchModeP);
+        S.pitchActState !== 'Off', this.cfg.ApPitchModeSns, this.cfg.ApPitchModeCsw, apPitchModeI, apPitchModeP);
     }
 
     // ---------------- stabilizer trim
@@ -1063,7 +1173,7 @@ export class Autopilot {
       // штурвала, заданное АП (положительное = на себя). В нашей модели базовый
       // elevator-cmd-norm сценария уже включает триммер, поэтому берём команду РВ АП.
       ap.stabTrimCmd = S._apStabtrim(ap.stabTrimCmd, ap.pitchCmd, D.flapsActual === 0, currRoll,
-        D.alphaDeg, CFG.ApTrimThreshold, dt);
+        D.alphaDeg, this.cfg.ApTrimThreshold, dt);
       ap.stabTrimCmd = clamp(ap.stabTrimCmd, 0, 17);
     }
     if (S.prevRadioAltAp != null && S.dualAp && ap.landingStabTrim === 0 &&
@@ -1105,7 +1215,7 @@ export class Autopilot {
     }
     ap.prevLoc = dataNavLoc;
     if (Math.abs(dataNavLoc) <= 0.5 && Math.abs(course - magTrack) < 5) {
-      ap.locIntegral += dataNavLoc * CFG.ApLocModeI * dt / 1000;
+      ap.locIntegral += dataNavLoc * this.cfg.ApLocModeI * dt / 1000;
       ap.locIntegral = range(ap.locIntegral, -1, 1);
     } else if (Math.abs(ap.locIntegral) > 0.01) {
       ap.locIntegral /= 2;
@@ -1113,7 +1223,7 @@ export class Autopilot {
       ap.locIntegral = 0;
     }
     const driftAng = _180(magHdg - magTrack);
-    return range(driftAng + dataNavLoc * CFG.ApLocModeP + ap.locRate * CFG.ApLocModeD + ap.locIntegral, -30, 30);
+    return range(driftAng + dataNavLoc * this.cfg.ApLocModeP + ap.locRate * this.cfg.ApLocModeD + ap.locIntegral, -30, 30);
   }
 
   _vorMode(dataNavLoc, magHdg, magTrack, dme, bankLimit, tas, dt) {
@@ -1126,10 +1236,10 @@ export class Autopilot {
     ap.prevVor = dataNavLoc;
     let apVorModeP = 90;
     if (dme > 0) {
-      apVorModeP = (dme * 2.116) / (interp2(AP_VOR_MODE_P, bankLimit, tas) * CFG.ApVorModeP);
+      apVorModeP = (dme * 2.116) / (interp2(AP_VOR_MODE_P, bankLimit, tas) * this.cfg.ApVorModeP);
     }
     const driftAng = _180(magHdg - magTrack);
-    return range(driftAng + dataNavLoc * apVorModeP + ap.vorRate * CFG.ApVorModeD, -30, 30);
+    return range(driftAng + dataNavLoc * apVorModeP + ap.vorRate * this.cfg.ApVorModeD, -30, 30);
   }
 
   _lnavMode(dev, magHdg, magTrack, dt, p, d) {
@@ -1166,7 +1276,7 @@ export class Autopilot {
   _mcpSpeedMode(targetIas, currentAvgIas, iasRate, currentVs, dt) {
     const targetIasRate = range((targetIas - currentAvgIas - iasRate * 2) / 3, -3, 3);
     const iasRateErr = targetIasRate - iasRate;
-    let targetVs = currentVs - iasRateErr * CFG.ApMcpSpdModeP;
+    let targetVs = currentVs - iasRateErr * this.cfg.ApMcpSpdModeP;
     if (this.ap.pitchMcpSpeedDir > 0 && targetVs < 300) targetVs = 300;
     if (this.ap.pitchMcpSpeedDir < 0 && targetVs > -300) targetVs = -300;
     return targetVs;
@@ -1175,7 +1285,7 @@ export class Autopilot {
   _togaMode(targetIas, currentAvgIas, iasRate, currentVs, dt) {
     const targetIasRate = range((targetIas - currentAvgIas - iasRate * 2) / 3, -3, 3);
     const iasRateErr = targetIasRate - iasRate;
-    let targetVs = currentVs - iasRateErr * CFG.ApMcpSpdModeP;
+    let targetVs = currentVs - iasRateErr * this.cfg.ApMcpSpdModeP;
     if (targetVs < 0) targetVs = 0;
     return targetVs;
   }
@@ -1191,13 +1301,13 @@ export class Autopilot {
     const baseVs = (groundSpeed * Math.cos(_180(course - magTrack) * RAD)) * Math.tan(ap.stdGs * RAD) * 101.0696354508;
     const diff = range(Math.abs(currentPitch - targetPitch) * 0.5, 0, 1) * -1 + 1;
     if (radioAtl > 500) {
-      ap.stdGs -= glideslope * CFG.ApGsModeI * diff * dt / 1000;
+      ap.stdGs -= glideslope * this.cfg.ApGsModeI * diff * dt / 1000;
       ap.stdGs = range(ap.stdGs, -5.5, -2.5);
     }
     const sens = radioAtl > 800 ? 1 : radioAtl * 0.000875 + 0.3;
     const groundRed = radioAtl > 200 ? 300 : radioAtl * 1.5;
-    return baseVs + range(glideslope * CFG.ApGsModeP * sens, -300, 300) -
-      range(ap.gsRate * CFG.ApGsModeD * sens, -300, groundRed);
+    return baseVs + range(glideslope * this.cfg.ApGsModeP * sens, -300, 300) -
+      range(ap.gsRate * this.cfg.ApGsModeD * sens, -300, groundRed);
   }
 
   _isSingleCh(roll, pitch, gsArmed, dualAp, dataNavLoc, dataNavType, radioAtl, currentRoll, dt) {
@@ -1969,7 +2079,7 @@ class AtEngine {
         // на земле MCP SPD держит малый газ, пока самолёт не разбежался
         this.targetN1 = 30;
       } else {
-        this.targetN1 = this._atIas(S.mcp.cmdIas, D.iasAvg, D.iasRate, S.cduN1Calculated, dt);
+        this.targetN1 = this._atIas(S.mcp.cmdIas, D.iasAvg, D.iasRate, S.cduN1Calculated, dt, S.cfg);
       }
     } else if (st === 'Retard') {
       this.throttleCmd = this._retardMode(D.radioAlt, D.onGround, this.hwTargetPos, dt);
@@ -2017,25 +2127,25 @@ class AtEngine {
     else if (this.throttleCmd < this.togaLeverPos) rateDeg = 5;
 
     // cmd values (At.cs 255-265)
-    this.throttleCmd = this._atN1(this.targetN1, num, this.hwTargetPos, dt, rateDeg);
+    this.throttleCmd = this._atN1(this.targetN1, num, this.hwTargetPos, dt, rateDeg, S.cfg);
   }
 
-  _atIas(targetIas, currentAvgIas, iasRate, maxN1, dt) {
+  _atIas(targetIas, currentAvgIas, iasRate, maxN1, dt, cfg) {
     let targetIasRate = targetIas - currentAvgIas;
-    targetIasRate *= targetIasRate > 0 ? CFG.AtIasModeSns : (CFG.AtIasModeSns / 2.0);
+    targetIasRate *= targetIasRate > 0 ? cfg.AtIasModeSns : (cfg.AtIasModeSns / 2.0);
     const iasRateErr = targetIasRate - iasRate;
-    this.iasIntegral += iasRateErr * CFG.AtIasModeI * dt / 1000;
+    this.iasIntegral += iasRateErr * cfg.AtIasModeI * dt / 1000;
     this.iasIntegral = range(this.iasIntegral, 19, maxN1);
-    return range(iasRateErr * CFG.AtIasModeP + this.iasIntegral, 19, maxN1);
+    return range(iasRateErr * cfg.AtIasModeP + this.iasIntegral, 19, maxN1);
   }
 
-  _atN1(targetN1, currentN1, throttleThrustHwTargetPos, dt, rateDeg) {
-    const width = CFG.AtN1ModeFrw;
-    const n1Err = (targetN1 - currentN1) * CFG.AtN1ModeSns;
-    this.n1Integral += n1Err * CFG.AtN1ModeI * dt / 1000;
+  _atN1(targetN1, currentN1, throttleThrustHwTargetPos, dt, rateDeg, cfg) {
+    const width = cfg.AtN1ModeFrw;
+    const n1Err = (targetN1 - currentN1) * cfg.AtN1ModeSns;
+    this.n1Integral += n1Err * cfg.AtN1ModeI * dt / 1000;
     this.n1Integral = range(this.n1Integral, -width, width);
     const leverPos = interp1(N1_TO_POS, targetN1);
-    const throttleCmd = leverPos + range(n1Err * CFG.AtN1ModeP + this.n1Integral, -width, width);
+    const throttleCmd = leverPos + range(n1Err * cfg.AtN1ModeP + this.n1Integral, -width, width);
     const rate = rateDeg / (65.0 * 1000.0);
     let out = throttleCmd;
     const max = rate * dt;
