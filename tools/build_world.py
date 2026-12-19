@@ -258,7 +258,6 @@ def build_airports_runways(root, out, zones=None):
     mag_hdg = airport_runway_heading(os.path.join(root, "Airports.txt"), "UUEE", "24C")
     if mag_hdg is None:
         mag_hdg = 243.0
-    mag_var = round(((hdg - mag_hdg + 180.0) % 360.0) - 180.0, 4)   # восточное склонение +
 
     start = {
         "icao": "UUEE",
@@ -269,12 +268,11 @@ def build_airports_runways(root, out, zones=None):
         "elevation_m": round(uuee[4], 1),
         "heading_true_deg": round(hdg, 4),
         "magnetic_heading_deg": mag_hdg,
-        "mag_var_deg": mag_var,
         "runway_width_m": r24["width"],
         "runway_length_m": round(rwy_len, 1),
         "runway_ident_opposite": opp_num,
     }
-    log(f"Start: UUEE RWY 24C lat={s_lat:.7f} lon={s_lon:.7f} true_hdg={hdg:.2f} mag_hdg={mag_hdg:.1f} var={mag_var:+.2f} elev={uuee[4]:.1f} m len={rwy_len:.0f} m")
+    log(f"Start: UUEE RWY 24C lat={s_lat:.7f} lon={s_lon:.7f} true_hdg={hdg:.2f} (published mag_hdg={mag_hdg:.1f}) elev={uuee[4]:.1f} m len={rwy_len:.0f} m")
     return start
 
 
@@ -684,8 +682,7 @@ def main():
     if args.skip_ap:
         start = {"icao": "UUEE", "name": "SHEREMETYEVO", "runway": "24C",
                  "lat": 55.9780222, "lon": 37.4418861, "elevation_m": 192.0,
-                 "heading_true_deg": 255.0744, "magnetic_heading_deg": 243.0,
-                 "mag_var_deg": 12.0744}
+                 "heading_true_deg": 255.0744, "magnetic_heading_deg": 243.0}
     else:
         start = build_airports_runways(args.root, args.out)
     if args.skip_vmap:

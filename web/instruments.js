@@ -72,8 +72,9 @@ export class Instruments {
     const ias = num(t.ias), tas = num(t.tas), gs = num(t.gs);
     const alt = num(t.alt), agl = Math.max(0, num(t.agl));
     // В телеметрии hdg — истинный курс (JSBSim attitude/psi). Приборы показывают
-    // магнитный курс: вычитаем восточное магнитное склонение (для UUEE +12.07°,
-    // поэтому ВПП 24C: истинный 255.07° → магнитный 243°). Пока app.js не
+    // магнитный курс: вычитаем магнитное склонение WMM2025 для текущей позиции,
+    // высоты и даты (восточное положительное; для UUEE сейчас ≈ +12.24°,
+    // поэтому ВПП 24C: истинный 255.07° → магнитный ≈ 242.84°). Пока app.js не
     // синхронизировал курс в JSBSim, показываем стартовый курс ВПП.
     const trueHdg = st.displayHdgTrue != null ? num(st.displayHdgTrue) : num(t.hdg);
     const magVar = num(st.magVarDeg);

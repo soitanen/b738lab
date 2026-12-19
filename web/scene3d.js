@@ -3,11 +3,14 @@
 //   - рельеф по DEM (ETOPO5, 5'), сетка участков 1x1 градус;
 //   - карта VMAP0 (тайлы 10x10 градусов) как текстура рельефа;
 //   - ВПП из rwy.dat, подписи аэропортов из Airports.txt;
-//   - старт на ВПП 24C аэропорта Шереметьево (UUEE).
+//   - старт на ВПП 24C аэропорта Шереметьево (UUEE);
+//   - магнитное склонение — по WMM2025 (NOAA/NCEI) для текущих координат,
+//     высоты и даты: истинный курс (JSBSim psi) и магнитный (приборы) различаются.
 // Начало координат сцены — самолёт (колёса на уровне y=0 на земле).
 // Мир пересчитывается в локальную ENU-систему относительно самолёта каждый кадр.
 import * as THREE from "./vendor/three.module.min.js";
 import { World, DEG, RAD, EARTH_R, ecefFromGeo, enuBasis, haversineM, clamp } from "./world.js";
+import { wmm2025, decimalYearFromDate } from "./wmm.js";
 
 // Высота точки отсчёта JSBSim (ЦМ/стойки) над ВПП на старте, м (7.8 ft из телеметрии).
 const GEAR_REF_M = 2.377;
@@ -321,7 +324,15 @@ export class Scene3D {
     // app.js выставляет true, когда курс/psi в JSBSim синхронизирован с реальным стартом
     // (ic/psi-true-deg + runIC); до этого показываем стартовый курс ВПП 24C.
     this.headingReady = false;
-    this.magVarDeg = 12.0744;
+    // Магнитное склонение (WMM2025): градусы, восточное положительное.
+    // Магнитный курс = истинный курс − склонение.
+    this.magVarDeg = 0;
+    this.declinationDeg = 0;
+    this.wmmOutOfRange = false;
+    this.wmmDate = new Date();
+    this.wmmDecimalYear = decimalYearFromDate(this.wmmDate);
+    this._wmmAt = 0;
+    this._wmmLat = NaN; this._wmmLon = NaN; this._wmmAltM = 0;
 
     this.chunks = new Map();
     this.runwayMeshes = new Map();
@@ -375,7 +386,9 @@ export class Scene3D {
     try {
       await this.world.load((step) => { this.loadingStep = step; });
       this.N = Math.max(1, Math.round(this.world.cellsPerDeg || DEFAULT_N));
-      this.magVarDeg = Number(this.world.start.mag_var_deg) || 0;   // восточное склонение, град.
+      this.wmmDate = new Date();                                   // дата для WMM2025
+      this.wmmDecimalYear = decimalYearFromDate(this.wmmDate);
+      this._wmmAt = 0;
       this.worldReady = true;
       this.placeholder.visible = false;
       this.placeholder.geometry.dispose();
@@ -397,6 +410,20 @@ export class Scene3D {
     this.airHeight = 0;
     ecefFromGeo(this.airLat, this.airLon, this.airElev, this.origin);
     enuBasis(this.airLat, this.airLon, this.basis);
+    this._updateDeclination();
+  }
+
+  // Магнитное склонение по WMM2025 для текущей позиции, высоты и даты.
+  _updateDeclination() {
+    const altM = Math.max(0, this.airElev + this.airHeight);
+    const r = wmm2025(this.airLat, this.airLon, altM / 1000, this.wmmDecimalYear);
+    this.declinationDeg = r.declinationDeg;
+    this.magVarDeg = r.declinationDeg;
+    this.wmmOutOfRange = r.outOfRange;
+    this._wmmLat = this.airLat;
+    this._wmmLon = this.airLon;
+    this._wmmAltM = altM;
+    this._wmmAt = performance.now();
   }
 
   // геодезическая точка (lat, lon, elev MSL) -> локальные координаты сцены (x восток, y вверх, z юг)
@@ -473,7 +500,16 @@ export class Scene3D {
     this.airElev = this.world.effectiveElevation(this.airLat, this.airLon);
     this.airHeight = Math.max(0, aglFt * 0.3048 - GEAR_REF_M);
 
-    ecefFromGeo(this.airLat, this.airLon, this.airElev + this.airHeight, this.origin);
+    // WMM2025: пересчитываем склонение при перемещении > 5 км, изменении высоты > 300 м
+    // или раз в секунду (дата фиксируется на момент загрузки страницы).
+    const altM = this.airElev + this.airHeight;
+    if (!this._wmmAt || now - this._wmmAt > 1000 ||
+        haversineM(this.airLat, this.airLon, this._wmmLat, this._wmmLon) > 5000 ||
+        Math.abs(altM - this._wmmAltM) > 300) {
+      this._updateDeclination();
+    }
+
+    ecefFromGeo(this.airLat, this.airLon, altM, this.origin);
     enuBasis(this.airLat, this.airLon, this.basis);
 
     this.aircraft.position.set(0, 0, 0);

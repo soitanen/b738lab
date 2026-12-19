@@ -14,7 +14,7 @@ const st = {
   timeScale: 1,
   tab: "flight",
   dragging: { throttle: false, pitch: false, roll: false, yaw: false, ts: false },
-  magVarDeg: 0,          // магнитное склонение, град. (из world/meta.json, UUEE ≈ +12.07°)
+  magVarDeg: 0,          // магнитное склонение WMM2025, град. (восточное +), по позиции/дате
   displayHdgTrue: null,  // стартовый истинный курс, пока курс в JSBSim не синхронизирован
 };
 
@@ -733,14 +733,39 @@ if (window.ResizeObserver) {
   ro.observe($("page-qtg"));
 }
 
+// Строка в 3D-виде: истинный курс (JSBSim psi), магнитный курс (приборы) и
+// склонение по WMM2025 для текущих координат/высоты/даты.
+let lastHdgInfoText = "";
+function updateHeadingInfo() {
+  const el = $("hdg-info");
+  if (!el) return;
+  if (!scene.worldReady) {
+    if (lastHdgInfoText) { el.textContent = ""; lastHdgInfoText = ""; }
+    return;
+  }
+  const trueHdg = scene.airHdg;
+  const decl = scene.magVarDeg || 0;
+  const magHdg = ((trueHdg - decl) % 360 + 360) % 360;
+  const sign = decl >= 0 ? "+" : "−";
+  const txt = "ИСТ " + trueHdg.toFixed(1) + "° · МАГ " + magHdg.toFixed(1) + "° · WMM2025 " +
+    sign + Math.abs(decl).toFixed(2) + "°" + (scene.wmmOutOfRange ? " (вне 2025–2030)" : "");
+  if (txt !== lastHdgInfoText) { el.textContent = txt; lastHdgInfoText = txt; }
+  st.headingTrueDeg = trueHdg;
+  st.headingMagDeg = magHdg;
+  st.declinationDeg = decl;
+}
+
 function frame() {
   if (st.tab === "flight") {
     const tel = renderTel();
     st.rendered = tel;                 // последний отрисованный кадр (для диагностики/тестов)
+    scene.update(tel);
+    st.magVarDeg = scene.magVarDeg || 0;
+    st.displayHdgTrue = (scene.worldReady && !scene.headingReady) ? scene.world.start.heading_true_deg : null;
     const tnow = performance.now();    // PFD — ваш SVG Boeing 737-800, ~30 раз/с
     if (tnow - lastInstrAt >= 32) { lastInstrAt = tnow; instr.renderPfd(tel, st); }
-    scene.update(tel);
     scene.render();
+    updateHeadingInfo();
   } else if (st.tab === "instr") {
     const now = performance.now();
     if (now - lastInstrAt >= 32) { lastInstrAt = now; renderInstr(); }
