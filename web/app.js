@@ -3,6 +3,8 @@ import { Scene3D } from "./scene3d.js";
 import { Chart } from "./chart.js";
 import { Instruments } from "./instruments.js";
 import { AirportPicker } from "./airportpicker.js";
+import { Autopilot } from "./autopilot.js";
+import { McpPanel } from "./mcp.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,6 +44,9 @@ const instr = new Instruments();
 instr.init();
 const scene = new Scene3D($("view3d"));
 const chart = new Chart($("qtg-chart"));
+// Автопилот/автотяга и панель MCP (логика портирована из extrinofms, см. autopilot.js)
+const ap = new Autopilot();
+const mcp = new McpPanel(ap);
 
 // ------------------------------------------------ реальный курс самолёта в JSBSim
 // Сервер b738lab-web при старте/сбросе любого сценария зашивает в начальные
@@ -335,6 +340,81 @@ function applyState(s) {
 
   updateSide(st.tel);
   updateControlsUi();
+  stepAutopilot(s);
+}
+
+// ---------------------------------------------------------------- автопилот MCP
+// Такт логики автопилота/автотяги выполняется на каждом опросе телеметрии
+// (модельное время — по tel.time), команды выдаются в /api/control.
+const manualHeld = { pitch: false, roll: false };
+const apTrack = { configured: false, key: "", scenario: null, firstLoad: true };
+
+function apStart() { return activeStart || scene.start || (scene.world && scene.world.start) || null; }
+function apStartKey(st) {
+  return st ? [st.icao || "", st.runway || "", st.lat, st.lon, st.heading_true_deg, st.elevation_m].join("|") : "";
+}
+
+function stepAutopilot(s) {
+  const t = s.tel || {};
+  const time = Number(t.time || 0);
+  const scenario = s.scenario || "runway";
+  const start = apStart();
+  const key = apStartKey(start) + "|" + scenario;
+  const magVar = st.magVarDeg || scene.magVarDeg || 0;
+  const rewound = ap.lastTelTime != null && time + 0.05 < ap.lastTelTime;
+
+  // загрузка мира / смена сценария или ВПП / перезапуск симуляции — АП сбрасывается
+  if (!apTrack.configured || apTrack.key !== key || rewound) {
+    if (!start) { st.ap = ap.out; mcp.sync(); return; }
+    ap.resetFlight();
+    ap.configureScenario(scenario, start, magVar, t);
+    apTrack.configured = true;
+    apTrack.key = key;
+    apTrack.scenario = scenario;
+    if (apTrack.firstLoad) {
+      // после перезагрузки страницы сервер мог сохранить тягу/рули прошлой сессии;
+      // на земле обнуляем органы управления (как при свежем старте сценария)
+      apTrack.firstLoad = false;
+      if (scenario === "runway") apTrack.pendingGroundReset = true;
+      if (t.wow && !s.paused) { apTrack.pendingGroundReset = false; post({ throttle: 0, pitch: 0, roll: 0, yaw: 0, trim: 0 }); }
+    }
+    st.magVarDeg = magVar;
+    st.ap = null;
+    mcp.sync();
+    return;
+  }
+
+  const lastT = ap.lastTelTime;
+  let dtMs = lastT == null ? 0 : (time - lastT) * 1000;
+  if (!(dtMs > 0) || dtMs > 500) dtMs = 0;      // пауза/дубль/скачок времени
+  const env = {
+    magVarDeg: magVar,
+    start,
+    paused: !!s.paused,
+    trueHdg: st.displayHdgTrue != null ? Number(st.displayHdgTrue) : Number(t.hdg || 0),
+  };
+  const out = ap.tick(t, dtMs, env);
+  ap.lastTelTime = time;
+  st.ap = ap.out;
+  // отложенный сброс органов после перезагрузки страницы (когда runIC уже поставил самолёт на ВПП)
+  if (apTrack.pendingGroundReset && scenario === "runway" && t.wow && !s.paused && simFix.done && !simFix.busy) {
+    apTrack.pendingGroundReset = false;
+    post({ throttle: 0, pitch: 0, roll: 0, yaw: 0, trim: 0 });
+    mcp.sync();
+    return;
+  }
+  if (!s.paused && dtMs > 0) {
+    const cmd = {};
+    if (out.roll != null) cmd.roll = out.roll;
+    if (out.pitch != null) cmd.pitch = out.pitch;
+    if (out.throttle != null) cmd.throttle = out.throttle;
+    if (out.trim != null) cmd.trim = out.trim;
+    // если пилот удерживает штурвал вручную — не затираем его команду нулём при снятии АП
+    if (manualHeld.roll && cmd.roll === 0 && st.ap && st.ap.rollActState === "Off") delete cmd.roll;
+    if (manualHeld.pitch && cmd.pitch === 0 && st.ap && st.ap.pitchActState === "Off") delete cmd.pitch;
+    if (Object.keys(cmd).length) post(cmd);
+  }
+  mcp.sync();
 }
 
 function updateSide(t) {
@@ -408,6 +488,12 @@ function bindSlider(id, key, zeroOnRelease) {
   const el = $(id);
   el.addEventListener("input", () => {
     st.dragging[key] = true;
+    if (key === "pitch" || key === "roll") {
+      manualHeld[key] = true;
+      ap.manualControl(key, true);
+    } else if (key === "throttle") {
+      ap.manualControl("throttle", true);
+    }
     post({ [key]: parseFloat(el.value) });
   });
   el.addEventListener("change", () => {
@@ -416,6 +502,10 @@ function bindSlider(id, key, zeroOnRelease) {
       post({ [key]: 0 });
     }
     st.dragging[key] = false;
+    if (key === "pitch" || key === "roll") {
+      manualHeld[key] = false;
+      ap.manualControl(key, false);
+    }
   });
 }
 
@@ -428,11 +518,13 @@ bindSlider("timescale", "timeScale", false);
 // Триммер руля высоты (стабилизатор). Короткий щелчок — шаг 0.25 ед. (trimStep),
 // удержание дольше TAP_MS — плавное движение, пока кнопка нажата (trim: ±1, отпустили — trim: 0).
 const TRIM_TAP_MS = 180;
-const trimBtn = { dir: 0, timer: null };
+const trimBtn = { dir: 0, timer: null, apOverride: false };
 function trimButton(dir) { return $(dir > 0 ? "btn-trim-up" : "btn-trim-down"); }
 function startTrim(dir) {
   if (trimBtn.dir === dir) return;
   if (trimBtn.dir) stopTrim(false);
+  if (ap.activeAp) { ap.manualControl("pitch", true); trimBtn.apOverride = true; }   // ручной триммер снимает АП
+  else trimBtn.apOverride = false;
   trimBtn.dir = dir;
   trimButton(dir).classList.add("held");
   trimBtn.timer = setTimeout(() => { trimBtn.timer = null; post({ trim: dir }); }, TRIM_TAP_MS);
@@ -441,6 +533,7 @@ function stopTrim(send = true) {
   if (!trimBtn.dir) return;
   const dir = trimBtn.dir;
   trimBtn.dir = 0;
+  if (trimBtn.apOverride) { ap.manualControl("pitch", false); trimBtn.apOverride = false; }
   $("btn-trim-up").classList.remove("held");
   $("btn-trim-down").classList.remove("held");
   if (trimBtn.timer) {
@@ -493,6 +586,14 @@ window.addEventListener("keydown", (e) => {
   if (e.repeat) return;
   const c = st.controls;
   switch (act) {
+  case "pitch+": case "pitch-":
+    manualHeld.pitch = true; ap.manualControl("pitch", true); break;
+  case "roll-": case "roll+":
+    manualHeld.roll = true; ap.manualControl("roll", true); break;
+  case "thr+": case "thr-":
+    ap.manualControl("throttle", true); break;
+  }
+  switch (act) {
   case "pitch+": post({ pitch: clamp(num(c.pitch) + 0.1, -1, 1) }); break;
   case "pitch-": post({ pitch: clamp(num(c.pitch) - 0.1, -1, 1) }); break;
   case "roll-":  post({ roll: clamp(num(c.roll) - 0.1, -1, 1) }); break;
@@ -517,11 +618,11 @@ window.addEventListener("keyup", (e) => {
   if (tag === "SELECT" || tag === "TEXTAREA") return;
   if (tag === "INPUT" && (e.target.type || "").toLowerCase() !== "range") return;
   const act = KEY_ACTION[e.code];
-  if (act === "pitch+") post({ pitch: 0 });
-  else if (act === "pitch-") post({ pitch: 0 });
-  else if (act === "roll-") post({ roll: 0 });
-  else if (act === "roll+") post({ roll: 0 });
-  else if (act === "yaw-") post({ yaw: 0 });
+  if (act === "pitch+" || act === "pitch-") {
+    manualHeld.pitch = false; ap.manualControl("pitch", false); post({ pitch: 0 });
+  } else if (act === "roll-" || act === "roll+") {
+    manualHeld.roll = false; ap.manualControl("roll", false); post({ roll: 0 });
+  } else if (act === "yaw-") post({ yaw: 0 });
   else if (act === "yaw+") post({ yaw: 0 });
   else if (act === "trimUp" || act === "trimDown") stopTrim();
 });
@@ -894,4 +995,4 @@ poll();
 requestAnimationFrame(frame);
 
 // для отладки из консоли браузера
-window.__b738 = { st, qtg, props, api, instr, scene, chart };
+window.__b738 = { st, qtg, props, api, instr, scene, chart, ap, mcp };

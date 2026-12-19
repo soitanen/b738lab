@@ -88,6 +88,120 @@
         </table>
       </aside>
 
+      <!-- ============ MODE CONTROL PANEL (MCP) ============ -->
+      <div class="panel mcp-panel" id="mcp" aria-label="Mode Control Panel Boeing 737">
+        <div class="mcp-head">
+          <span class="mcp-title">MODE CONTROL PANEL</span>
+          <span class="mcp-fma" id="mcp-fma"></span>
+          <span class="mcp-summary" id="mcp-summary"></span>
+          <span class="mcp-nav" id="mcp-nav"></span>
+          <button class="mcp-warn hidden" id="mcp-ap-warn" type="button" title="Нажмите для сброса предупреждения">A/P DISENGAGED</button>
+          <button class="mcp-warn at hidden" id="mcp-at-warn" type="button" title="Нажмите для сброса предупреждения">A/T DISENGAGED</button>
+        </div>
+        <div class="mcp-body">
+          <div class="mcp-group mcp-g-course">
+            <div class="mcp-label">COURSE</div>
+            <input class="mcp-window win-3" id="mcp-course-a" data-win="courseA" value="255" maxlength="3" inputmode="numeric" spellcheck="false" aria-label="Курс CAPT">
+            <div class="mcp-knob" data-knob="courseA" title="Курс CAPT: тянуть вверх/вниз или колесо мыши; Shift — шаг 10°"><i></i></div>
+          </div>
+
+          <div class="mcp-group mcp-g-fd">
+            <div class="mcp-label">F/D A</div>
+            <button class="mcp-switch" id="mcp-fd-a" data-switch="fdA" type="button" title="Flight Director A (ON/OFF)"><span class="sw-txt">OFF</span></button>
+          </div>
+
+          <div class="mcp-group mcp-g-at">
+            <div class="mcp-label">A/T</div>
+            <button class="mcp-switch" id="mcp-at-arm" data-switch="atArm" type="button" title="A/T ARM — автотяга включена (вооружена)"><span class="sw-txt">OFF</span></button>
+            <button class="mcp-btn" data-mcp="n1" type="button" title="N1 — режим тяги максимальный взлётный/наборный"><i class="led" data-led="n1"></i>N1</button>
+            <button class="mcp-btn mcp-mini" data-mcp="toga" data-press="toga" type="button" title="TO/GA — взлётный/уход на второй круг (нажатие)">TO/GA</button>
+            <button class="mcp-btn mcp-mini" data-mcp="atDisengage" type="button" title="A/T DISENG — отключить автотягу">A/T DISENG</button>
+          </div>
+
+          <div class="mcp-group mcp-g-speed">
+            <div class="mcp-label">IAS / MACH</div>
+            <input class="mcp-window win-4" id="mcp-speed" data-win="speed" value="150" maxlength="4" inputmode="decimal" spellcheck="false" aria-label="Заданная скорость IAS или MACH">
+            <div class="mcp-row">
+              <div class="mcp-knob" data-knob="speed" title="Скорость: тянуть или колесо мыши; Shift — шаг 10 kt"><i></i></div>
+              <div class="mcp-btn-stack">
+                <button class="mcp-btn mcp-mini" data-mcp="co" type="button" title="C/O — переключить IAS ↔ MACH (доступно при Mach ≥ 0.60)">C/O</button>
+                <button class="mcp-btn mcp-mini" data-mcp="spdIntv" type="button" title="SPD INTV — подставить текущую скорость в окно">SPD INTV</button>
+                <button class="mcp-btn mcp-mini" type="button" disabled title="V NAV недоступен: нет FMS/маршрута">V NAV</button>
+              </div>
+            </div>
+            <div class="mcp-row">
+              <button class="mcp-btn" data-mcp="speed" type="button" title="SPEED — режим MCP SPD (автотяга)"><i class="led" data-led="speed"></i>SPEED</button>
+              <button class="mcp-btn" data-mcp="lvlChg" type="button" title="LVL CHG — изменение высоты с выдерживанием заданной скорости"><i class="led" data-led="lvlChg"></i>LVL CHG</button>
+            </div>
+          </div>
+
+          <div class="mcp-group mcp-g-hdg">
+            <div class="mcp-label">HEADING</div>
+            <input class="mcp-window win-3" id="mcp-heading" data-win="heading" value="255" maxlength="3" inputmode="numeric" spellcheck="false" aria-label="Заданный курс">
+            <div class="mcp-row">
+              <div class="mcp-knob" data-knob="heading" title="Курс: тянуть или колесо мыши; Shift — шаг 10°"><i></i></div>
+              <div class="mcp-btn-stack">
+                <button class="mcp-btn mcp-mini" data-cycle="bank" id="mcp-bank" type="button" title="Предельный крен HDG SEL: 10/15/20/25/30°">КРЕН 20°</button>
+                <span class="mcp-mini-note">10–30°</span>
+              </div>
+            </div>
+            <div class="mcp-btn-grid2">
+              <button class="mcp-btn" data-mcp="hdgSel" type="button" title="HDG SEL — выдерживание заданного курса"><i class="led" data-led="hdgSel"></i>HDG SEL</button>
+              <button class="mcp-btn" data-mcp="vorLoc" type="button" title="VOR/LOC — захват курсового маяка выбранной ВПП"><i class="led" data-led="vorLoc"></i>VOR LOC</button>
+              <button class="mcp-btn" data-mcp="lnav" type="button" title="LNAV — прямая на торец выбранной ВПП (синтетический GPS)"><i class="led" data-led="lnav"></i>LNAV</button>
+              <button class="mcp-btn" data-mcp="app" type="button" title="APP — заход по ILS выбранной ВПП (LOC + глиссада 3°)"><i class="led" data-led="app"></i>APP</button>
+            </div>
+          </div>
+
+          <div class="mcp-group mcp-g-alt">
+            <div class="mcp-label">ALTITUDE</div>
+            <input class="mcp-window win-5" id="mcp-altitude" data-win="altitude" value="10000" maxlength="5" inputmode="numeric" spellcheck="false" aria-label="Заданная высота, футы">
+            <div class="mcp-knob" data-knob="altitude" title="Высота: тянуть или колесо мыши; Shift — шаг 1000 ft"><i></i></div>
+            <div class="mcp-btn-grid2">
+              <button class="mcp-btn" data-mcp="altHld" type="button" title="ALT HLD — захват и выдерживание высоты"><i class="led" data-led="altHld"></i>ALT HLD</button>
+              <button class="mcp-btn" data-mcp="altIntv" type="button" title="ALT INTV — подставить текущую высоту в окно">ALT INTV</button>
+            </div>
+          </div>
+
+          <div class="mcp-group mcp-g-vs">
+            <div class="mcp-label">VERT SPEED</div>
+            <input class="mcp-window win-5" id="mcp-vs" data-win="vs" value="" maxlength="5" inputmode="numeric" spellcheck="false" placeholder="+0000" aria-label="Заданная вертикальная скорость, фт/мин">
+            <div class="mcp-wheel-wrap">
+              <div class="mcp-wheel" data-knob="vs" title="Вертикальная скорость: тянуть вверх (UP, +) / вниз (DN, −); доступно в режиме V/S"><i></i></div>
+            </div>
+            <div class="mcp-row mcp-vs-row">
+              <span class="mcp-mini-note">DN</span>
+              <button class="mcp-btn" data-mcp="vs" type="button" title="V/S — вертикальная скорость"><i class="led" data-led="vs"></i>V/S</button>
+              <span class="mcp-mini-note">UP</span>
+            </div>
+          </div>
+
+          <div class="mcp-group mcp-g-ap">
+            <div class="mcp-label">AUTOPILOT</div>
+            <div class="mcp-btn-grid2">
+              <button class="mcp-btn" data-mcp="cmdA" type="button" title="CMD A — включить/выключить автопилот канал A"><i class="led" data-led="aCmd"></i>CMD A</button>
+              <button class="mcp-btn" data-mcp="cwsA" type="button" title="CWS A — канал A (Control Wheel Steering)"><i class="led" data-led="aCws"></i>CWS A</button>
+              <button class="mcp-btn" data-mcp="cmdB" type="button" title="CMD B — включить/выключить автопилот канал B"><i class="led" data-led="bCmd"></i>CMD B</button>
+              <button class="mcp-btn" data-mcp="cwsB" type="button" title="CWS B — канал B (Control Wheel Steering)"><i class="led" data-led="bCws"></i>CWS B</button>
+            </div>
+            <div class="mcp-row mcp-ma-row">
+              <span class="mcp-ma" id="mcp-ma-a"><b>MA</b> A</span>
+              <span class="mcp-ma" id="mcp-ma-b"><b>MA</b> B</span>
+            </div>
+            <button class="mcp-disengage" id="mcp-disengage" data-switch="disengage" type="button" title="DISENGAGE — отключить автопилот (нажать/отпустить)">DISENGAGE</button>
+          </div>
+
+          <div class="mcp-group mcp-g-course">
+            <div class="mcp-label">COURSE</div>
+            <input class="mcp-window win-3" id="mcp-course-b" data-win="courseB" value="255" maxlength="3" inputmode="numeric" spellcheck="false" aria-label="Курс F/O">
+            <div class="mcp-knob" data-knob="courseB" title="Курс F/O: тянуть или колесо мыши; Shift — шаг 10°"><i></i></div>
+            <div class="mcp-label mcp-label-fd">F/D B</div>
+            <button class="mcp-switch mcp-switch-b" id="mcp-fd-b" data-switch="fdB" type="button" title="Flight Director B (ON/OFF)"><span class="sw-txt">OFF</span></button>
+          </div>
+        </div>
+        <div class="mcp-hint" title="Окна MCP редактируются: клик — число — Enter. Ручки-крутилки: тянуть мышью вверх/вниз или колесо; Shift — ускоренный шаг. Ручное отклонение штурвала или тяги при активном АП/АТ снимает соответствующий канал. После взлёта (выше 800 ft) автотяга переходит в ARM — нажмите N1 или SPEED. Синтетический ILS/LOC/GS и LNAV — на выбранную ВПП; VNAV недоступен (нет FMS).">Окна MCP редактируются: клик → число → Enter · ручки: тянуть/колесо (Shift — быстрее) · ручной штурвал/тяга снимают АП/АТ · синтетический ILS/LNAV — на выбранную ВПП.</div>
+      </div>
+
       <div class="panel controls">
         <div class="ctl-row">
           <label>Сценарий

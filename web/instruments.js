@@ -10,8 +10,9 @@
 //  * EGT — оценка по N1 (CFM56 в JSBSim EGT не считает), см. core/src/sim.cpp;
 //  * масло/вибрация двигателей, гидравлика, электрика — константы/пусто (приборы показывают
 //    правдоподобный «нормальный» фон, а не реальные расчёты);
-//  * FMS/маршрут/ILS/VOR/автопилот — нет, поэтому ND в режиме MAP (только компас, курс,
-//    путевая скорость), FMA пустая, директоры/FPV выключены.
+//  * FMS/маршрут/VNAV — нет; автопилот и автотяга — собственные (web/autopilot.js,
+//    логика портирована из extrinofms), панель MCP — web/mcp.js + index.html;
+//    для выбранной ВПП синтезируются ILS (LOC + глиссада 3°) и прямая LNAV.
 
 const num = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d; };
 
@@ -90,14 +91,19 @@ export class Instruments {
     const c = st.controls || {};
     const brakes = c.brakes ? 1 : 0;
     const paused = st.paused ? 1 : 0;
+    const ap = st.ap || null;
 
-    // Выбранные значения на MCP (окна на PFD): у нас автопилота нет, окна показывают
-    // правдоподобные «заданные» величины по сценарию.
-    const selAlt = scenario === "cruise" ? 10000 : 5000;
-    const selSpd = scenario === "runway" ? 150 : 250;
-    const selHdg = Math.round(hdg) % 360;
+    // MCP: значения из реального автопилота (autopilot.js), пока он не инициализирован —
+    // правдоподобные величины по сценарию.
+    const selAlt = ap ? ap.altitude : (scenario === "cruise" ? 10000 : 5000);
+    const selSpd = ap ? ap.cmdIas : (scenario === "runway" ? 150 : 250);
+    const selHdg = ap ? ap.heading : Math.round(hdg) % 360;
     const takeoff = scenario === "runway" ? 1 : 0;
-    const mode = scenario === "runway" ? "GND" : (scenario === "climb" ? "CLB" : "CRZ");
+    const mode = ap && ap.engsMode && ap.engsMode !== "---" ? ap.engsMode
+      : (scenario === "runway" ? "GND" : (scenario === "climb" ? "CLB" : "CRZ"));
+    const cmdSpeedText = ap
+      ? (ap.coActive ? "." + String(ap.cmdMachPct).padStart(2, "0") : String(Math.round(ap.cmdIas)))
+      : String(selSpd);
     // Угол траектории (градусы) для FPV (сам FPV в модели не включён, но поле заполняем).
     const fpa = tas > 20 ? Math.atan2(num(t.vs), tas * 1.68781) * 180 / Math.PI : 0;
 
@@ -128,31 +134,37 @@ export class Instruments {
       dataInnerMarker: 0, dataMiddleMarker: 0, dataOuterMarker: 0,
 
       // ------------------------------ PFD (капитан)
-      gcPfdCaptFd: 0, gcPfdFoFd: 0,
+      gcPfdCaptFd: ap ? ap.captFd : 0, gcPfdFoFd: ap ? ap.foFd : 0,
+      gcPfdFdRoll: ap ? ap.fdRoll : 0, gcPfdFdPitch: ap ? ap.fdPitch : 0,
       mainpanelLEfisBaroSel: 1, mainpanelREfisBaroSel: 1,   // 1 = гПа (HPA)
       gcPfdCaptMtrsActive: 0, gcPfdFoMtrsActive: 0,
       gcPfdCaptStdBaro: 0, gcPfdFoStdBaro: 0,               // 0 = QNH (не STD)
       gcPfdCaptCustBaroIn: 29.92, gcPfdFoCustBaroIn: 29.92, // 29.92 inHg → на экране 1013 HPA
-      dataNav1Type: 0, dataNav1Loc: 0, dataNav1Gs: 0, dataNav1ToFromFlag: 0,
-      dataNav2Type: 0, dataNav2Loc: 0, dataNav2Gs: 0, dataNav2ToFromFlag: 0,
+      dataNav1Type: ap ? ap.navType : 0, dataNav1Loc: ap ? ap.navLoc : 0, dataNav1Gs: ap ? ap.navGs : 0, dataNav1ToFromFlag: 0,
+      dataNav2Type: ap ? ap.navType : 0, dataNav2Loc: ap ? ap.navLoc : 0, dataNav2Gs: ap ? ap.navGs : 0, dataNav2ToFromFlag: 0,
       dataAdf1Type: 0, dataAdf2Type: 0,
-      gcPfdCaptAfdsMode: "", gcPfdFoAfdsMode: "",
-      mainpanelLCourseOled: selHdg, mainpanelRCourseOled: selHdg,
-      gcNdCaptNavId: "", gcNdCaptNavDme: 0, gcNdFoNavId: "", gcNdFoNavDme: 0,
-      pedestalNav1ActiveOled: 0, pedestalNav2ActiveOled: 0,
+      gcPfdCaptAfdsMode: ap ? ap.afdsModeCapt : "", gcPfdFoAfdsMode: ap ? ap.afdsModeFo : "",
+      mainpanelLCourseOled: ap ? ap.courseA : selHdg, mainpanelRCourseOled: ap ? ap.courseB : selHdg,
+      gcNdCaptNavId: ap && ap.navAvailable ? ap.navId : "", gcNdCaptNavDme: ap && ap.navAvailable ? ap.navDme : 0,
+      gcNdFoNavId: ap && ap.navAvailable ? ap.navId : "", gcNdFoNavDme: ap && ap.navAvailable ? ap.navDme : 0,
+      pedestalNav1ActiveOled: ap && ap.navAvailable ? 11030 : 0, pedestalNav2ActiveOled: ap && ap.navAvailable ? 11030 : 0,
       gcPfdCaptFpvActive: 0, gcPfdFoFpvActive: 0,
       gcPfdCaptMinsBaro: 0, gcPfdCaptMinsRadio: 0, mainpanelLEfisMinsSel: 0, gcPfdCaptMinsState: 0,
       gcPfdFoMinsBaro: 0, gcPfdFoMinsRadio: 0, mainpanelREfisMinsSel: 0, gcPfdFoMinsState: 0,
-      gcPfdAltDevAlertSysMode: 0, gcPfdSpeedAlertSysMode: 0, gcPfdIasSpeedTrendVector: 0,
+      gcPfdAltDevAlertSysMode: ap ? ap.altDevAlertMode : 0, gcPfdSpeedAlertSysMode: 0, gcPfdIasSpeedTrendVector: 0,
       gcPfdPitchLimit: 0, gcPfdTouchdownAlt: 0,
-      mainpanelCmdIasK: selSpd, mainpanelAltitudeOled: selAlt, mainpanelVertSpeedOled: 0,
-      mainpanelHeadingOled: selHdg,
-      gcPfdCmdIas: String(selSpd),
+      mainpanelCmdIasK: ap ? ap.cmdIas : selSpd, mainpanelAltitudeOled: ap ? ap.altitude : selAlt,
+      mainpanelVertSpeedOled: ap && ap.pitchState === "VS" ? ap.selVs : 0,
+      mainpanelHeadingOled: ap ? ap.heading : selHdg,
+      gcPfdCmdIas: cmdSpeedText,
       gcTakeoffV1: takeoff ? 140 : 0, gcTakeoffVR: takeoff ? 145 : 0, gcTakeoffV2: takeoff ? 150 : 0,
       gcSpdRef: 0, gcSpdRef20: 0, gcSpdFlapsUP: 0, gcSpdFlaps1: 0, gcSpdFlaps2: 0,
       gcSpdFlaps5: 0, gcSpdFlaps10: 0, gcSpdFlaps15: 0, gcSpdFlaps25: 0,
-      gcPfdAtMode: "", gcPfdRollMode: "", gcPfdRollArmMode: "", gcPfdPitchMode: "", gcPfdPitchArmMode: "",
-      gcPfdCwsRActive: 0, gcPfdCwsPActive: 0, gcPfdAlphaAngleMax: 14,
+      gcPfdAtMode: ap ? ap.atMode : "", gcPfdRollMode: ap ? ap.rollMode : "",
+      gcPfdRollArmMode: ap ? ap.rollArmMode : "", gcPfdPitchMode: ap ? ap.pitchMode : "",
+      gcPfdPitchArmMode: ap ? ap.pitchArmMode : "",
+      gcPfdCwsRActive: ap && ap.cwsRActive ? 1 : 0, gcPfdCwsPActive: ap && ap.cwsPActive ? 1 : 0,
+      gcPfdAlphaAngleMax: 14,
       gcPfdPullUp: 0, gcPfdPlatformNotUp: 0,
 
       // ------------------------------ ND (капитан): режим MAP, полный компас (360°), диапазон 10 NM
@@ -191,7 +203,7 @@ export class Instruments {
       gcEng1StartValOpen: 0, gcEng2StartValOpen: 0,
       gcEng1OilFilterByps: 0, gcEng2OilFilterByps: 0,
       gcEng1LowOilPress: 0, gcEng2LowOilPress: 0,
-      gcEngsN1Calculated: 0,
+      gcEngsN1Calculated: ap ? ap.cduN1Calculated : 0,
       gcFuelLLow: 0, gcFuelLImbal: 0, gcFuelRLow: 0, gcFuelRImbal: 0, gcFuelConfig: 0,
 
       // ------------------------------ НИЖНИЙ ДИСПЛЕЙ ДВИГАТЕЛЕЙ (eng-secondary):
