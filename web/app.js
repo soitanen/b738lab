@@ -71,6 +71,9 @@ async function applySimStart() {
   simFix.done = false;
   scene.headingReady = false;
   const stt = currentStart();
+  const scenario = simFix.scenario || "runway";
+  // Высота аэродрома над уровнем моря (футы) — из Airports.txt (meta/airport)
+  const fieldFt = Number(stt.elevation_m || 0) / 0.3048;
   try {
     const rad = stt.heading_true_deg * Math.PI / 180;
     await setSimProp("ic/psi-true-deg", stt.heading_true_deg);
@@ -78,7 +81,7 @@ async function applySimStart() {
     // На земле (сценарий runway) синхронизируем и координаты JSBSim с выбранным
     // аэропортом. В полёте (cruise/climb) lat/lon IC не трогаем: exe уже настроил
     // триммер и скорость, а смена IC lat/lon сбивает балансировку крейсерского режима.
-    if ((simFix.scenario || "runway") === "runway") {
+    if (scenario === "runway") {
       const lat = Number(stt.lat), lon = Number(stt.lon);
       const latRad = lat * Math.PI / 180;
       const e2 = 0.00669437999014;
@@ -89,6 +92,18 @@ async function applySimStart() {
       await setSimProp("ic/lat-gc-rad", gcRad);
       await setSimProp("ic/long-gc-deg", lon);
       await setSimProp("ic/long-gc-rad", lon * Math.PI / 180);
+      // Реальная высота аэродрома: рельеф JSBSim и высота самолёта над уровнем моря
+      await setSimProp("ic/terrain-elevation-ft", fieldFt);
+      await setSimProp("ic/h-sl-ft", fieldFt);
+    } else {
+      // Горизонт/набор: номинальная высота сценария над уровнем моря (10 000 / 5 000 ft),
+      // но рельеф под самолётом — высота выбранного аэродрома (для расчёта AGL).
+      // Если аэродром выше номинала (высокогорный), отсчитываем высоту от него.
+      const nominalFt = scenario === "climb" ? 5000 : 10000;
+      let altFt = nominalFt;
+      if (altFt <= fieldFt + 500) altFt = fieldFt + nominalFt;
+      await setSimProp("ic/terrain-elevation-ft", fieldFt);
+      await setSimProp("ic/h-sl-ft", altFt);
     }
     await api("/api/control", { action: "runIC" });
     simFix.awaiting = true;

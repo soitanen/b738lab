@@ -501,7 +501,7 @@ export class Scene3D {
     const hdgSim = Number(tel.hdg || 0);
     const simT = Number(tel.time || 0);
     const gsKt = Number(tel.gs || 0);
-    const aglFt = Number(tel.agl || 0);
+    const altFt = Number(tel.alt || 0);
 
     if (!this.worldReady) {
       // до загрузки мира — просто самолёт на временной земле
@@ -552,7 +552,10 @@ export class Scene3D {
       this._demTileKey = demKey;
       this.world.preloadDemNeighbors(this.airLat, this.airLon);
     }
-    this.airHeight = Math.max(0, aglFt * 0.3048 - GEAR_REF_M);
+    // Высота над реальным рельефом: JSBSim alt — высота ЦМ над уровнем моря,
+    // вычитаем высоту земли под самолётом и высоту стоек (GEAR_REF_M).
+    // На ВПП (alt = высота аэродрома + ~7.8 ft) это даёт 0.
+    this.airHeight = Math.max(0, altFt * 0.3048 - GEAR_REF_M - this.airElev);
 
     // WMM2025: пересчитываем склонение при перемещении > 5 км, изменении высоты > 300 м
     // или раз в секунду (дата фиксируется на момент загрузки страницы).
