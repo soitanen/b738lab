@@ -1,0 +1,832 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1000" height="1000" viewBox="0 0 1000 1000" enable-background="new">
+  <style id="b738-font">@font-face{font-family:'DreamAero737';src:url('fonts/DreamAero737.ttf') format('truetype');}</style>
+  <defs>
+    <clipPath id="iasClipPath">
+      <rect x="10" y="435" width="85" height="90"/>
+    </clipPath>
+    <clipPath id="spdTapeClipPath">
+      <rect x="10" y="120" height="720" width="180"/>
+    </clipPath>
+    <clipPath id="horizonClipPath">
+      <path d="m 240,215 390,0 c 25,0 50,25 50,50 l 0,420 c 0,25 -25,50 -50,50 l -390,0 c -25,0 -50,-25 -50,-50 l 0,-420 c 0,-25 25,-50 50,-50 z"/>
+    </clipPath>
+    <clipPath id="horizonLadderClipPath">
+      <circle cx="435" cy="520" r="245"/>
+      <rect x="0" y="520" height="480" width="1000"/>
+    </clipPath>
+    <clipPath id="altClipPath">
+      <rect x="795" y="436" width="125" height="88"/>
+    </clipPath>
+    <clipPath id="altTapeClipPath">
+      <rect x="730" y="120" height="720" width="160"/>
+    </clipPath>
+  </defs>
+  <g>
+    <!-- left -->
+    <!-- SPD flag -->
+    <!-- TODO: when airspeed on this side is anavailable (fault in ADIRS) or more than 450 kts for at least 3 sec -->
+    <g id="flagSPD">
+      <rect x="58" y="423" width="24" height="110" style="fill:none;stroke:#ffbf00;stroke-width:3" />
+      <text x="70" y="457" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>S</tspan></text>
+      <text x="70" y="492" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>P</tspan></text>
+      <text x="70" y="527" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>D</tspan></text>
+    </g>
+    <g> 
+      <rect id="lc" x="10" y="120" width="130" height="720" style="fill:#22222a" />
+      <!-- TODO Когда заданная скорость в Махах, то координаты верные. Если же скорость в узлах, то должен быть сдвиг на 1 символ вправо,
+      т.е. можно присылать строку с пробелом в начале скорости, если она в узлах. -->
+      <text x="24" y="95" style="fill:fuchsia;font-size:60;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif">
+        <tspan id="cmdSpeed">380</tspan>
+      </text>
+      <g id="noVspd">
+        <text x="165" y="298" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle">
+          <tspan>NO</tspan>
+        </text>
+        <text x="165" y="362" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>V</tspan></text>
+        <text x="165" y="400" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>S</tspan></text>
+        <text x="165" y="435" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>P</tspan></text>
+        <text x="165" y="470" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>D</tspan></text>
+      </g>
+      <g id="spdTapeGroup" clip-path="url(#spdTapeClipPath)">
+        <g id="spdTape">
+          <g id="spdTapeNumbers">
+            <!--lines-->
+            <path d="m 120,-2040 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--420-->
+            <path d="m 120,-1980 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-1920 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--400-->
+            <path d="m 120,-1860 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-1800 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--380-->
+            <path d="m 120,-1740 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-1680 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--360-->
+            <path d="m 120,-1620 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-1560 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--340-->
+            <path d="m 120,-1500 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-1440 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--320-->
+            <path d="m 120,-1380 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-1320 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--300-->
+            <path d="m 120,-1260 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-1200 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--280-->
+            <path d="m 120,-1140 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-1080 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--260-->
+            <path d="m 120,-1020 18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-960  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--240-->
+            <path d="m 120,-900  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-840  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--220-->
+            <path d="m 120,-780  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-720  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--200-->
+            <path d="m 120,-660  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-600  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--180-->
+            <path d="m 120,-540  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-480  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--160-->
+            <path d="m 120,-420  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-360  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--140-->
+            <path d="m 120,-300  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-240  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--120-->
+            <path d="m 120,-180  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,-120  18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--100-->
+            <path d="m 120,-60   18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,0     18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--80-->
+            <path d="m 120,60    18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,120   18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--60-->
+            <path d="m 120,180   18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <path d="m 120,240   18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/><!--40-->
+            <path d="m 120,300   18,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+            <!--letters-->
+            <text x="100" y="-2027" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>420</tspan></text>
+            <text x="100" y="-1907" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>400</tspan></text>
+            <text x="100" y="-1787" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>380</tspan></text>
+            <text x="100" y="-1667" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>360</tspan></text>
+            <text x="100" y="-1547" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>340</tspan></text>
+            <text x="100" y="-1427" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>320</tspan></text>
+            <text x="100" y="-1307" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>300</tspan></text>
+            <text x="100" y="-1187" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>280</tspan></text>
+            <text x="100" y="-1067" style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>260</tspan></text>
+            <text x="100" y="-947"  style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>240</tspan></text>
+            <text x="100" y="-827"  style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>220</tspan></text>
+            <text x="100" y="-707"  style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>200</tspan></text>
+            <text x="100" y="-587"  style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>180</tspan></text>
+            <text x="100" y="-467"  style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>160</tspan></text>
+            <text x="100" y="-347"  style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>140</tspan></text>
+            <text x="100" y="-227"  style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>120</tspan></text>
+            <text x="100" y="-107"  style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>100</tspan></text>
+            <text x="100" y="13"    style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>80</tspan></text>
+            <text x="100" y="133"   style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>60</tspan></text>
+            <text x="100" y="253"   style="fill:white;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan>40</tspan></text>
+          </g>
+        </g>
+        <path id="maxManeuverSpdInd" d="m 147,-240 0,720 -7,0" style="fill:none;stroke:#ffbf00;stroke-width:3" />
+        <path id="minManeuverSpdInd" d="m 140,480 7,0 0,720" style="fill:none;stroke:#ffbf00;stroke-width:3" />
+        <g id="maxSpdInd">
+          <line x1="145" y1="-240" x2="145" y2="480" style="stroke:black;stroke-width:15" />
+          <line x1="145" y1="-240" x2="145" y2="480" style="stroke:red;stroke-width:15;stroke-dasharray:15;stroke-dashoffset:15" />
+        </g>
+        <g id="minSpdInd">
+          <line x1="145" y1="480" x2="145" y2="1200" style="stroke:black;stroke-width:15" />
+          <line x1="145" y1="480" x2="145" y2="1200" style="stroke:red;stroke-width:15;stroke-dasharray:15" />
+        </g>
+        <rect id="iasClipOuter" x="10" y="425" width="95" height="110" style="fill:#22222a" />
+        <g id="spdTrend">
+          <path id="spdTrendArr" d="m 120,480 5,0 -6,-8 -6,8 z" style="stroke:lime;stroke-width:3;stroke-linecap:round" />
+          <line id="spdTrendLine" x1="120" y1="480" x2="120" y2="480" style="stroke:lime;stroke-width:3" />
+        </g>
+        <g id="spdV1">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>V1</tspan></text>
+        </g>
+        <g id="spdVR">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>VR</tspan></text>
+        </g>
+        <g id="spdV2">
+          <path d="m 135,480 10,-6 10,0 0,12 -10,0 z" style="fill:white;stroke:white;stroke-width:4;stroke-linecap:round" />
+        </g>
+        <g id="spdRef">
+          <line x1="116" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:29;"><tspan>REF</tspan></text>
+        </g>
+        <g id="spdRef20">
+          <path d="m 135,480 10,-6 10,0 0,12 -10,0 z" style="fill:white;stroke:white;stroke-width:4;stroke-linecap:round" />
+        </g>
+        <g id="spdFlapsUP">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>UP</tspan></text>
+        </g>
+        <g id="spdFlaps1">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>1</tspan></text>
+        </g>
+        <g id="spdFlaps2">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>2</tspan></text>
+        </g>
+        <g id="spdFlaps5">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>5</tspan></text>
+        </g>
+        <g id="spdFlaps10">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>10</tspan></text>
+        </g>
+        <g id="spdFlaps15">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>15</tspan></text>
+        </g>
+        <g id="spdFlaps25">
+          <line x1="130" y1="480" x2="145" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round" />
+          <text x="150" y="490" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:32;"><tspan>25</tspan></text>
+        </g>
+        <path id="cmdSpd" d="m 120,480 20,-15 40,0 0,30 -40,0 z" style="fill:none;stroke:fuchsia;stroke-width:5;stroke-linejoin:round" />
+      </g>
+      <g id="iasGroup">
+        <path id="iasClipBorder" d="m 5,430 95,0 0,35 20,15 -20,15 0,35 -95,0 z" style="fill:black;stroke:white;stroke-width:3;stroke-linejoin:round" />
+        <g id="iasXGroup" clip-path="url(#iasClipPath)">
+          <text id="ias1" x="0" y="-316" style="fill:white;font-size:60;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif">
+            <tspan x="11" dy="68">1</tspan>
+            <tspan x="11" dy="68">0</tspan>
+            <tspan x="11" dy="68">9</tspan>
+            <tspan x="11" dy="68">8</tspan>
+            <tspan x="11" dy="68">7</tspan>
+            <tspan x="11" dy="68">6</tspan>
+            <tspan x="11" dy="68">5</tspan>
+            <tspan x="11" dy="68">4</tspan>
+            <tspan x="11" dy="68">3</tspan>
+            <tspan x="11" dy="68">2</tspan>
+            <tspan x="11" dy="68">1</tspan>
+            <tspan x="11" dy="68" style="fill:black">0</tspan>
+            <tspan x="11" dy="68">9</tspan>
+          </text>
+          <text id="ias2" x="0" y="-316" style="fill:white;font-size:60;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif">
+            <tspan x="40" dy="68">1</tspan>
+            <tspan x="40" dy="68">0</tspan>
+            <tspan x="40" dy="68">9</tspan>
+            <tspan x="40" dy="68">8</tspan>
+            <tspan x="40" dy="68">7</tspan>
+            <tspan x="40" dy="68">6</tspan>
+            <tspan x="40" dy="68">5</tspan>
+            <tspan x="40" dy="68">4</tspan>
+            <tspan x="40" dy="68">3</tspan>
+            <tspan x="40" dy="68">2</tspan>
+            <tspan x="40" dy="68">1</tspan>
+            <tspan x="40" dy="68">0</tspan>
+            <tspan x="40" dy="68">9</tspan>
+          </text>
+          <text id="ias3" x="0" y="-4" style="fill:white;font-size:60;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif">
+            <tspan x="69" dy="42">1</tspan>
+            <tspan x="69" dy="42">0</tspan>
+            <tspan x="69" dy="42">9</tspan>
+            <tspan x="69" dy="42">8</tspan>
+            <tspan x="69" dy="42">7</tspan>
+            <tspan x="69" dy="42">6</tspan>
+            <tspan x="69" dy="42">5</tspan>
+            <tspan x="69" dy="42">4</tspan>
+            <tspan x="69" dy="42">3</tspan>
+            <tspan x="69" dy="42">2</tspan>
+            <tspan x="69" dy="42">1</tspan>
+            <tspan x="69" dy="42">0</tspan>
+            <tspan x="69" dy="42">9</tspan>
+          </text>
+        </g>
+      </g>
+      <g>
+        <rect id="machOrGsBox" x="7" y="855" width="134" height="50" style="stroke:white;stroke-width:3;stroke-linejoin:round" />
+        <text x="0" y="900" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif" transform="translate(10 0)">
+          <tspan id="machOrGsLabel" style="font-size:48">GS</tspan>
+        </text>
+        <text id="machOrGs" x="0" y="900" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end" transform="translate(138 0)">
+          <tspan id="machOrGsText" style="font-size:60">620</tspan>
+        </text>
+      </g>
+      <!-- IAS DISAGREE flag -->
+      <!-- TODO make implementation. Details: FCOM page 1079, search for "Airspeed Disagree Alert" -->
+      <g id="flagIasDisagree" style="display:none">
+        <text x="12" y="800" style="fill:#ffbf00;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>IAS</tspan></text>
+        <text x="12" y="830" style="fill:#ffbf00;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>DISAGREE</tspan></text>
+      </g>
+    </g>
+    <!-- center top -->
+    <g>
+      <rect x="170" y="5" width="550" height="65" style="fill:#22222a" />
+      <path d="m 353,5 0,65 M 537,5 l 0,65" style="stroke:white;stroke-width:3"/>
+      <!-- at mode -->
+      <rect id="atModeChange" x="174" y="8" width="173" height="36" style="fill:#22222a;stroke:lime;stroke-width:3"/>
+      <text id="atMode" x="260" y="40" style="fill:lime;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan id="atModeText">FMC SPD</tspan></text>
+      <!-- roll -->
+      <rect id="rollModeChange" x="359" y="8" width="172" height="36" style="fill:#22222a;stroke:lime;stroke-width:3"/>
+      <text id="rollMode" x="445" y="40" style="fill:lime;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan id="rollModeText">LNAV</tspan></text>
+      <text id="rollArmMode" x="445" y="67" style="fill:white;font-size:28;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan id="rollArmModeText">LOC</tspan></text>
+      <!-- pitch -->
+      <rect id="pitchModeChange" x="543" y="8" width="173" height="36" style="fill:#22222a;stroke:lime;stroke-width:3"/>
+      <text id="pitchMode" x="630" y="40" style="fill:lime;font-size:42;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan id="pitchModeText">VNAV PATH</tspan></text>
+      <text id="pitchArmMode" x="630" y="67" style="fill:white;font-size:28;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan id="pitchArmModeText">G/S</tspan></text>
+      <!-- ils dme -->
+      <g id="ilsBox">
+        <text x="0" y="0" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif" transform="translate(207 118)">
+          <tspan id="ilsId">ILQ </tspan><tspan id="ilsCourse">/270°</tspan>
+        </text>
+        <text x="0" y="0" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif" transform="translate(207 153)">
+          <tspan>DME</tspan>
+          <tspan id="dmeDist">9.9</tspan>
+        </text>
+        <text x="192" y="206" style="fill:white;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>ILS</tspan></text>
+      </g>
+      <!-- fd/cmd/cws -->
+      <rect id="afdsModeChange" x="360" y="165" width="150" height="46" style="fill:none;stroke:lime;stroke-width:3" />
+      <text id="afdsMode" x="0" y="0" style="fill:lime;font-size:58;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle" transform="translate(435 207)"><tspan id="afdsModeText">CMD</tspan></text>
+      <path id="afdsModeSingleChChange" d="m 370,135 130,0 0,37 -35,0 0,38 -60,0 0,-38 -35,0 z" style="fill:none;stroke:#ffbf00;stroke-width:3;"/>
+      <g id="afdsModeSingleCh">
+        <text x="0" y="0" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle" transform="translate(435 168)"><tspan>SINGLE</tspan></text>
+        <text x="0" y="0" style="fill:#ffbf00;font-size:58;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle" transform="translate(435 207)"><tspan>CH</tspan></text>
+      </g>
+      <rect id="afdsModeCwsRChange" x="355" y="75" width="80" height="26" style="fill:none;stroke:#ffbf00;stroke-width:3" />
+      <text id="afdsModeCwsR" x="395" y="97" style="fill:#ffbf00;font-size:28;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>CWS R</tspan></text>
+      <rect id="afdsModeCwsPChange" x="455" y="75" width="80" height="26" style="fill:none;stroke:#ffbf00;stroke-width:3" />
+      <text id="afdsModeCwsP" x="495" y="97" style="fill:#ffbf00;font-size:28;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>CWS P</tspan></text>
+      <!-- alpha angle -->
+      <g>
+        <line id="alphaAngleMax" x1="630" y1="100" x2="630" y2="90" style="stroke:red; stroke-width:4;" transform="rotate(9 630 150)" />
+        <path id="aarc" d="M 622.178 199.384 A 50 50 0 1 0 589.549 120.611" style="stroke:white; stroke-width:3; fill:none" />
+        <line x1="630" y1="100" x2="630" y2="110" style="stroke:white; stroke-width:3;" transform="rotate(-45 630 150)" />
+        <line x1="630" y1="100" x2="630" y2="110" style="stroke:white; stroke-width:3;" />
+        <line x1="630" y1="100" x2="630" y2="110" style="stroke:white; stroke-width:3;" transform="rotate(45 630 150)" />
+        <line x1="630" y1="100" x2="630" y2="110" style="stroke:white; stroke-width:3;" transform="rotate(90 630 150)" />
+        <line x1="630" y1="100" x2="630" y2="110" style="stroke:white; stroke-width:3;" transform="rotate(135 630 150)" />
+        <line x1="630" y1="100" x2="630" y2="110" style="stroke:white; stroke-width:3;" transform="rotate(180 630 150)" />
+        <line id="alphaAngle" x1="630" y1="150" x2="630" y2="101" style="stroke:white; stroke-width:4;" />
+        <text id="alphaAngleVal" x="610" y="175" style="fill:white;font-size:28;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:end"><tspan></tspan></text>
+      </g>
+    </g>
+    <!-- center center -->
+    <g clip-path="url(#horizonClipPath)">
+      <!-- ATT flag -->
+      <!-- TODO: when IRS on this side is not aligned or failed ATT flag appears instead of horizon. Usual picture in aircraft after power on -->
+      <!-- Остается только символ самолета (точка и две лежащие буквы Г по бокам), а также -->
+      <!-- индикатор метки кренов, но без самой стрелочки, указывающей крен и скольжение.  -->
+      <!-- т.е. должно остаться bankScale и planeSymbol, остальное гасим. Радиовысотомер при этом может продолжать показывать. -->
+      <g id="flagATT">
+        <rect x="403" y="368" width="64" height="36" style="fill:none;stroke:#ffbf00;stroke-width:3" />
+        <text x="435" y="400" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>ATT</tspan></text>
+      </g>
+      <g id="horizon">
+        <rect id="horizonSky" x="-315" y="-1520" width="1500" height="2000" style="fill:#0a65ca;stroke:none;stroke-width:4" />
+        <rect id="horizonGround" x="-315" y="480" width="1500" height="2000" style="fill:#643202;stroke:none;stroke-width:4" />
+      </g>
+      <path id="horizonLine" d="m 0,480 1000,0" style="stroke:white;stroke-width:4;stroke-linecap:round"/>
+      <g clip-path="url(#horizonLadderClipPath)">
+        <g id="ladder">
+          <!-- letters -->
+            <text x="295" y="-447" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>90</tspan></text>
+            <text x="543" y="-447" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>90</tspan></text>
+            <text x="295" y="-343" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>80</tspan></text>
+            <text x="543" y="-343" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>80</tspan></text>
+            <text x="295" y="-239" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>70</tspan></text>
+            <text x="543" y="-239" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>70</tspan></text>
+            <text x="295" y="-135" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>60</tspan></text>
+            <text x="543" y="-135" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>60</tspan></text>
+            <text x="295" y="-31"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>50</tspan></text>
+            <text x="543" y="-31"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>50</tspan></text>
+            <text x="295" y="73"   style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>40</tspan></text>
+            <text x="543" y="73"   style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>40</tspan></text>
+            <text x="295" y="177"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>30</tspan></text>
+            <text x="543" y="177"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>30</tspan></text>
+            <text x="295" y="281"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>20</tspan></text>
+            <text x="543" y="281"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>20</tspan></text>
+            <text x="295" y="385"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>10</tspan></text>
+            <text x="543" y="385"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>10</tspan></text>
+            <text x="295" y="593"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>10</tspan></text>
+            <text x="543" y="593"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>10</tspan></text>
+            <text x="295" y="697"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>20</tspan></text>
+            <text x="543" y="697"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>20</tspan></text>
+            <text x="295" y="801"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>30</tspan></text>
+            <text x="543" y="801"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>30</tspan></text>
+            <text x="295" y="905"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>40</tspan></text>
+            <text x="543" y="905"  style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>40</tspan></text>
+            <text x="295" y="1009" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>50</tspan></text>
+            <text x="543" y="1009" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>50</tspan></text>
+            <text x="295" y="1113" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>60</tspan></text>
+            <text x="543" y="1113" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>60</tspan></text>
+            <text x="295" y="1217" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>70</tspan></text>
+            <text x="543" y="1217" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>70</tspan></text>
+            <text x="295" y="1321" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>80</tspan></text>
+            <text x="543" y="1321" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>80</tspan></text>
+            <text x="295" y="1425" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>90</tspan></text>
+            <text x="543" y="1425" style="fill:white;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>90</tspan></text>
+
+          <!-- lines -->
+            <path d="m 331,-456 208,0
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    
+                    m -52,52 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+                    
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+                    
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+                    
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+                    
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+                    
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+                    
+                    m -130,26 208,0 
+                    m -130,26 52,0 
+                    m -78,26 104,0 
+                    m -78,26 52,0
+                    
+                    m -130,26 208,0
+                    " style="stroke:white;stroke-width:3.5;stroke-linecap:round"/>
+
+                
+        </g>
+      </g>
+      <g id="bankPointer">
+        <path id="bankPointerTriangle" d="m 435,237 20,23 -40,0 z" style="fill:none;stroke:white;stroke-width:4;stroke-linejoin:round" />
+        <path id="slipSkid" d="m 415,260 40,0 0,12 -40,0 z" style="fill:none;stroke:white;stroke-width:4;stroke-linejoin:round" />
+      </g>
+      <g id="bankScale">
+        <line x1="435" y1="214" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(-60 435 480)" />
+        <line x1="435" y1="218" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(-45 435 480)" />
+        <line x1="435" y1="198" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(-30 435 480)" />
+        <line x1="435" y1="218" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(-20 435 480)" />
+        <line x1="435" y1="218" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(-10 435 480)" />
+        <path d="m 422,219 13,17 13,-17 z" style="fill:white"/>
+        <line x1="435" y1="218" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(10 435 480)" />
+        <line x1="435" y1="218" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(20 435 480)" />
+        <line x1="435" y1="198" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(30 435 480)" />
+        <line x1="435" y1="218" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(45 435 480)" />
+        <line x1="435" y1="214" x2="435" y2="233" style="stroke:white;stroke-width:4;stroke-linecap:round" transform="rotate(60 435 480)" />
+      </g>
+      <!-- T group -->
+      <g id="planeSymbol">
+        <path d="m 234.5,472.5 106,0 0,38.5 -14,0 0,-23.5 -92,0 z" style="fill:black;stroke:white;stroke-width:4;stroke-linejoin:round" />
+        <rect x="427.5" y="472.5" width="15" height="15" style="fill:black;stroke:none" />
+        <path d="m 635.5,472.5 -106,0 0,38.5 14,0 0,-23.5 92,0 z" style="fill:black;stroke:white;stroke-width:4;stroke-linejoin:round" />
+      </g>
+      <g id="risingRwyGroup">
+        <path id="risingRwyPtr" d="M 431,735 l 0,500 M 439,735 l 0,500" style="stroke:fuchsia;stroke-width:3" transform="translate(0 -75)" />
+        <path id="risingRwy" d="m 435,735 0,-25 110,0 10,25 -240,0 10,-25 110,0 z" style="fill:none;stroke:lime;stroke-width:4;stroke-linejoin:round" transform="translate(0 -75)" />
+      </g>
+      <!-- flight path vector -->
+      <g id="fpv" transform="translate(-20 20)">
+        <circle cx="435" cy="480" r="12" style="fill:none;stroke:white;stroke-width:4;stroke-linecap:round" />
+        <line x1="435" y1="455" x2="435" y2="468" style="stroke:white;stroke-width:4;stroke-linecap:round" />
+        <line x1="385" y1="480" x2="423" y2="480" style="stroke:white;stroke-width:4;stroke-linecap:round" />
+        <line x1="447" y1="480" x2="485" y2="480" style="stroke:white;stroke-width:4;stroke-linecap:round" />
+      </g>
+    </g>
+    <g id="radioAltBox">
+      <rect id="radioAltBoxWhite" x="370" y="670" width="130" height="55" style="fill:black"/>
+      <text x="435" y="716" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:60;text-anchor:middle"><tspan id="radioAltText">2500</tspan></text>
+    </g>
+    <!-- yellow wings -->
+    <g id="yellowWings">
+      <path d="m 345,490 0,-10 -40,0 m 10,0 l -10,-20 m 20,20 l -10,-20 m 20,20 l -10,-20" style="fill:none;stroke:#ffcc33;stroke-width:4;stroke-linecap:round" />
+      <path d="m 525,490 0,-10 40,0 m -10,0 l 10,-20 m -20,20 l 10,-20 m -20,20 l 10,-20" style="fill:none;stroke:#ffcc33;stroke-width:4;stroke-linecap:round" />
+    </g>
+    <!-- FD, FPV, Loc/Gs, markers -->
+    <g>
+      <g id="markerBeacon">
+        <circle id="markerBeaconCircle" cx="640" cy="265" r="23" style="fill:black;stroke:white;stroke-width:3" />
+        <text id="markerBeaconText" x="0" y="0" style="fill:#ffbf00;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34;text-anchor:middle" transform="translate(640 275)">
+          <tspan>OM</tspan>
+        </text>
+      </g>
+      <!-- flight directors -->
+      <line id="fdHorz" x1="285" y1="480" x2="585" y2="480" style="stroke:fuchsia;stroke-width:6;stroke-linecap:round" transform="translate(0 -40)" />
+      <line id="fdVert" x1="435" y1="330" x2="435" y2="630" style="stroke:fuchsia;stroke-width:6;stroke-linecap:round" transform="translate(40 0)" />
+      <rect x="427.5" y="472.5" width="15" height="15" style="fill:none;stroke:white;stroke-width:4" />
+      <!-- glideslope / right vertical -->
+      <g id="gsGroup">
+        <circle cx="700" cy="340" r="8" style="fill:none;stroke:white;stroke-width:3" />
+        <circle cx="700" cy="410" r="8" style="fill:none;stroke:white;stroke-width:3" />
+        <circle cx="700" cy="550" r="8" style="fill:none;stroke:white;stroke-width:3" />
+        <circle cx="700" cy="620" r="8" style="fill:none;stroke:white;stroke-width:3" />
+        <path id="gsPtr" d="m 688,480 12,-20 12,20 -12,20 z" style="fill:fuchsia;stroke:fuchsia;stroke-width:3;stroke-linejoin:round" />
+        <line x1="682" y1="480" x2="719" y2="480" style="stroke:white;stroke-width:4;stroke-linecap:round" />
+      </g>
+      <!-- localizer / bottom horizontal -->
+      <g id="locGroup">
+        <g id="locCircles">
+          <circle cx="295" cy="755" r="8" style="fill:none;stroke:white;stroke-width:3" />
+          <circle cx="365" cy="755" r="8" style="fill:none;stroke:white;stroke-width:3" />
+          <circle cx="505" cy="755" r="8" style="fill:none;stroke:white;stroke-width:3" />
+          <circle cx="575" cy="755" r="8" style="fill:none;stroke:white;stroke-width:3" />
+        </g>
+        <g id="locSquares">
+          <rect x="312" y="746" height="18" width="12" style="fill:none;stroke:white;stroke-width:3" />
+          <rect x="546" y="746" height="18" width="12" style="fill:none;stroke:white;stroke-width:3" />
+        </g>
+        <path id="locPtr" d="m 415,755 20,-12 20,12 -20,12 z" style="fill:fuchsia;stroke:fuchsia;stroke-width:3;stroke-linejoin:round" />
+        <line x1="435" y1="737" x2="435" y2="773" style="stroke:white;stroke-width:4;stroke-linecap:round" />
+      </g>
+    </g>
+    <!-- center bottom -->
+    <g>
+      <text id="pullUp" x="0" y="0" style="fill:red;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:60;text-anchor:middle" transform="translate(435 820)"><tspan>PULL UP</tspan></text>
+      <text id="platformNotUp" x="0" y="0" style="fill:red;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:60;text-anchor:middle;display:none" transform="translate(435 420)"><tspan>PLATFORM NOT UP</tspan></text>
+      <!-- HDG flag -->
+      <!-- TODO: when IRS on this side is not aligned or failed HDG flag appears instead of compass. Usual picture in aircraft after power on -->
+      <g id="flagHDG">
+        <rect x="403" y="948" width="64" height="36" style="fill:none;stroke:#ffbf00;stroke-width:3" />
+        <text x="435" y="980" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>HDG</tspan></text>
+      </g>
+      <g id="compassBox">
+        <circle cx="435" cy="1180" r="320" style="fill:#22222a"/>
+        <g id="compass">
+          <!-- lines -->
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(-55.000 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(-47.143 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(-39.286 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(-31.429 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(-23.571 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(-15.714 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(-07.857 435 1180)"/>
+
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(000.000 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(007.857 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(015.714 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(023.571 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(031.429 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(039.286 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(047.143 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(055.000 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(062.857 435 1180)"/>
+
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(070.714 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(078.571 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(086.429 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(094.286 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(102.143 435 1180)"/>
+          <path d="m 435,1180 m 0,-303 0,-15" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(110.000 435 1180)"/>
+          <path d="m 435,1180 m 0,-311 0, -7" style="stroke:white;stroke-width:3;stroke-linecap:round" transform="rotate(117.857 435 1180)"/>
+
+          <!-- letters -->
+          <text id="compass0" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:44;text-anchor:middle" transform="rotate(-47.143 435 1180) translate(0 -272)"><tspan>0</tspan></text>
+          <text id="compass1" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34;text-anchor:middle" transform="rotate(-31.429 435 1180) translate(0 -280)"><tspan>1</tspan></text>
+          <text id="compass2" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34;text-anchor:middle" transform="rotate(-15.714 435 1180) translate(0 -280)"><tspan>2</tspan></text>
+          
+          <text id="compass3" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:44;text-anchor:middle" transform="rotate(000.000 435 1180) translate(0 -272)"><tspan>3</tspan></text>
+          <text id="compass4" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34;text-anchor:middle" transform="rotate(015.714 435 1180) translate(0 -280)"><tspan>4</tspan></text>
+          <text id="compass5" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34;text-anchor:middle" transform="rotate(031.429 435 1180) translate(0 -280)"><tspan>5</tspan></text>
+          <text id="compass6" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:44;text-anchor:middle" transform="rotate(047.143 435 1180) translate(0 -272)"><tspan>6</tspan></text>
+
+          <text id="compass7" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34;text-anchor:middle" transform="rotate(062.857 435 1180) translate(0 -280)"><tspan>8</tspan></text>
+          <text id="compass8" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34;text-anchor:middle" transform="rotate(078.571 435 1180) translate(0 -280)"><tspan>9</tspan></text>
+          <text id="compass9" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:44;text-anchor:middle" transform="rotate(094.286 435 1180) translate(0 -272)"><tspan>10</tspan></text>
+          <text id="compass10" x="435" y="1184" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34;text-anchor:middle" transform="rotate(110.000 435 1180) translate(0 -280)"><tspan>9</tspan></text>
+        </g>
+        <path id="trkLine" d="m 435,1180 0,-320 m -7,92 14,0" style="stroke:white;stroke-width:3;stroke-linecap:round"/>
+        <g id="selHdg">
+          <text x="0" y="0" style="fill:fuchsia;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:44;text-anchor:end" transform="translate(375 984)">
+            <tspan id="selHdgText">999</tspan>
+          </text>
+          <text x="0" y="0" style="fill:fuchsia;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:30" transform="translate(387 984)"><tspan>H</tspan></text>
+        </g>
+        <text id="compassMAG" x="0" y="0" style="fill:lime;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:30" transform="translate(514 979)"><tspan>MAG</tspan></text>
+        <g id="cmdHdg">
+          <path d="m 435,858 m -3,0 l -12,-20 -7,0 0,20 z" style="fill:none;stroke:fuchsia;stroke-width:3" />
+          <path d="m 435,858 m 3,0 l 12,-20 7,0 0,20 z" style="fill:none;stroke:fuchsia;stroke-width:3" />
+        </g>
+        <path d="m 435,858 -15,-25 30,0 z" style="fill:none;stroke:white;stroke-width:3;stroke-linejoin:round"/>
+      </g>
+      <!-- mins -->
+      <text id="minsUnit" x="0" y="0" style="fill:lime; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end" transform="translate(662 812)"><tspan>RADIO</tspan></text>
+      <text id="mins" x="0" y="0" style="fill:lime; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end" transform="translate(662 850)"><tspan>200</tspan></text>
+    </g>
+    <!--right right -->
+    <!-- VERT flag -->
+    <!-- TODO: when IRS on this side is not aligned or failed VERT flag appears instead of VSI. Usual picture in aircraft after power on -->
+    <g id="flagVERT">
+      <rect x="943" y="406" width="24" height="145" style="fill:none;stroke:#ffbf00;stroke-width:3" />
+      <text x="955" y="440" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>V</tspan></text>
+      <text x="955" y="475" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>E</tspan></text>
+      <text x="955" y="510" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>R</tspan></text>
+      <text x="955" y="545" style="fill:#ffbf00;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;text-anchor:middle"><tspan>T</tspan></text>
+    </g>
+    <g>
+      <path d="m 910,230 40,0 40,120 0,260, -40,120, -40,0 0,-160 22,-20 0,-140 -22,-20 z" style="fill:#22222a"/>
+      <text id="vertSpdUp" x="990" y="200" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:44;text-anchor:end"><tspan id="vertSpdUpText">0000</tspan></text>
+      <!-- lines -->
+      <path d="m 935,480 m -2,0 18,0 m -14,-50 6,0 m -8,-50 10,0 m -8,-37 6,0 m -8,-37 10,0 m -8,-27 6,0 m -8,-27 10,0" style="stroke:white;stroke-width:2"/>
+      <path d="m 935,480 m 2,+50 6,0 m -8,+50 10,0 m -8,+37 6,0 m -8,+37 10,0 m -8,+27 6,0 m -8,+27 10,0" style="stroke:white;stroke-width:2"/>
+      <!-- letters -->
+      <text x="0" y="260" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:34">
+        <tspan x="915" dy="3">6</tspan>
+        <tspan x="915" dy="54">2</tspan>
+        <tspan x="915" dy="74">1</tspan>
+        <tspan x="915" dy="200">1</tspan>
+        <tspan x="915" dy="74">2</tspan>
+        <tspan x="915" dy="54">6</tspan>
+      </text>
+      <line id="vsiNeedle" x1="950" y1="480" x2="993" y2="480" style="stroke:white;stroke-width:7;stroke-linecap:round"/>
+      <path id="vsPointer" d="M 935,476 955,476 M 935,484 955,484" style="fill:none;stroke:fuchsia;stroke-width:4" />
+      <text id="vertSpdDn" x="990" y="790" style="fill:white;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif;font-size:44;text-anchor:end"><tspan id="vertSpdDnText">0000</tspan></text>
+    </g>
+    <!-- right -->
+    <g>
+      <rect id="rc" x="750" y="120" width="125" height="720" style="fill:#22222a" />
+      <!-- cmd -->
+      <g id="cmdAltMGroup">
+        <text x="860" y="45" style="fill:fuchsia; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end;"><tspan id="cmdAltM">86868</tspan></text>
+        <text x="876" y="45" style="fill:aqua; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan>M</tspan></text>
+      </g>
+      <rect id="cmdAltBox" x="750" y="53" width="128" height="46" style="stroke:white;stroke-width:3;stroke-linejoin:round" />
+      <text id="cmdAlt" x="874" y="95" style="fill:fuchsia; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end;">
+        <tspan id="cmdAltLo">000</tspan>
+      </text>
+      <text id="cmdAlt2" x="814" y="95" style="fill:fuchsia; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:60; text-anchor:end;">
+        <tspan id="cmdAltHi">01</tspan>
+      </text>
+      <g id="altTapeGroup" clip-path="url(#altTapeClipPath)">
+        <g id="altTape">
+          <!--lines-->
+          <path d="m 760,-870 10,0" style="stroke:white;stroke-width:12;stroke-linecap:round;" />
+          <path d="m 750,-870 20,0" style="stroke:white;stroke-width:12;" />
+          <path d="m 750,-780 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!--+1400-->
+          <path d="m 750,-690 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,-600 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!--+1200-->
+          <path d="m 750,-510 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 745,-420 25,0" style="stroke:white;stroke-width:12;stroke-linecap:round;" /><!--+1000-->
+          <path d="m 750,-330 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,-240 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!--+800-->
+          <path d="m 750,-150 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,-60  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!--+600-->
+          <path d="m 760,30   10,0" style="stroke:white;stroke-width:12;stroke-linecap:round;" />
+          <path d="m 750,30   20,0" style="stroke:white;stroke-width:12;" />
+          <path d="m 750,120  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!--+400-->
+          <path d="m 750,210  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,300  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!--+200-->
+          <path d="m 750,390  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 745,480  25,0" style="stroke:white;stroke-width:12;stroke-linecap:round;" /><!--0-->
+          <path d="m 750,570  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,660  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!-- -200-->
+          <path d="m 750,750  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,840  20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!-- -400-->
+          <path d="m 760,930  10,0" style="stroke:white;stroke-width:12;stroke-linecap:round;" />
+          <path d="m 750,930  20,0" style="stroke:white;stroke-width:12;" />
+          <path d="m 750,1020 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!-- -600-->
+          <path d="m 750,1110 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,1200 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!-- -800-->
+          <path d="m 750,1290 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 745,1380 25,0" style="stroke:white;stroke-width:12;stroke-linecap:round;" /><!-- -1000-->
+          <path d="m 750,1470 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,1560 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!-- -1200-->
+          <path d="m 750,1650 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" />
+          <path d="m 750,1740 20,0" style="stroke:white;stroke-width:4;stroke-linecap:round;" /><!-- -1400-->
+          <path d="m 760,1830 10,0" style="stroke:white;stroke-width:12;stroke-linecap:round;" />
+          <path d="m 750,1830 20,0" style="stroke:white;stroke-width:12;" />
+        </g>
+        <g id="altTape2">
+          <!-- lines 2 -->
+          <path id="altTapeBorder0" d="m 774,-60 m 0,-20 l 98,0 m 0,40 l -98,0" style="stroke:white;stroke-width:4.5; stroke-linecap:round;" />
+          <path id="altTapeBorder1" d="m 774,120 m 0,-20 l 98,0 m 0,40 l -98,0" style="stroke:white;stroke-width:4.5; stroke-linecap:round;" />
+          <path id="altTapeBorder2" d="m 774,300 m 0,-20 l 98,0 m 0,40 l -98,0" style="stroke:white;stroke-width:4.5; stroke-linecap:round;" />
+          <path id="altTapeBorder3" d="m 774,480 m 0,-20 l 98,0 m 0,40 l -98,0" style="stroke:white;stroke-width:4.5; stroke-linecap:round;" />
+          <path id="altTapeBorder4" d="m 774,660 m 0,-20 l 98,0 m 0,40 l -98,0" style="stroke:white;stroke-width:4.5; stroke-linecap:round;" />
+          <path id="altTapeBorder5" d="m 774,840 m 0,-20 l 98,0 m 0,40 l -98,0" style="stroke:white;stroke-width:4.5; stroke-linecap:round;" />
+          <!--letters-->
+          <text x="870" y="-46" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan id="altTapeHi0" style="font-size:44">01</tspan><tspan id="altTapeLo0">000</tspan></text>
+          <text x="870" y="134" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan id="altTapeHi1" style="font-size:44">00</tspan><tspan id="altTapeLo1">800</tspan></text>
+          <text x="870" y="314" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan id="altTapeHi2" style="font-size:44">00</tspan><tspan id="altTapeLo2">600</tspan></text>
+          <text x="870" y="494" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan id="altTapeHi3" style="font-size:44">00</tspan><tspan id="altTapeLo3">400</tspan></text>
+          <text x="870" y="674" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan id="altTapeHi4" style="font-size:44">00</tspan><tspan id="altTapeLo4">200</tspan></text>
+          <text x="870" y="854" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan id="altTapeHi5" style="font-size:44">00</tspan><tspan id="altTapeLo5">000</tspan></text>
+        </g>
+        <rect id="altMOuter" x="771" y="389" width="104" height="36" style="fill:#22222a" />
+        <rect id="altClipOuter" x="771" y="425" width="104" height="110" style="fill:#22222a" />
+        <g id="touchdown">
+          <line x1="749" y1="30" x2="749" y2="-420" style="stroke:white;stroke-width:2" />
+          <line x1="749" y1="480" x2="749" y2="30" style="stroke:#ffbf00;stroke-width:2" />
+          <path d="m 750,480 130,0
+                                  M 750,505 l 25,25
+                                  M 750,480 l 50,50
+                                  M 776,480 l 50,50
+                                  M 803,480 l 50,50
+                                  M 830,480 l 50,50
+                                  M 856,480 l 24,24" style="fill:none;stroke:#ffbf00;stroke-width:4;stroke-linecap:round" />
+        </g>
+        <g id="minimums">
+          <path id="minimumsArr" d="m 750,480 -15,-20 0,40 15,-20 z" style="fill:none;stroke:lime;stroke-width:4;stroke-linejoin:round"/>
+          <line id="minimumsLine" x1="750" y1="480" x2="880" y2="480" style="stroke:lime;stroke-width:4;stroke-linecap:round"/>
+        </g>
+        <!-- alt cmd -->
+        <path id="selAltPtr" d="m 756,480 -12,-15 0,-30 50,0 0,90 -50,0 0,-30 z" style="fill:none;stroke:fuchsia;stroke-width:5;stroke-linejoin:round" />
+        <!-- ALT DISAGREE flag -->
+        <!-- TODO make implementation. Details: FCOM page 1080, search for "Altitude Disagree Alert" -->
+        <g id="flagAltDisagree" style="display:none">
+          <text x="757" y="800" style="fill:#ffbf00;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>ALT</tspan></text>
+          <text x="757" y="830" style="fill:#ffbf00;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>DISAGREE</tspan></text>
+        </g>
+      </g>
+      <g id="altGroup">
+        <path id="altClipBorder" d="m 790,430 135,0 0,100 -135,0 0,-35 -20,-15 20,-15 z" style="fill:black;stroke:white;stroke-width:3;stroke-linejoin:round" />
+        <g id="altXGroup" clip-path="url(#altClipPath)">
+          <text id="alt1" x="0" y="-319" style="fill:white;font-size:60;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif">
+            <tspan x="797" dy="68">1</tspan>
+            <tspan x="797" dy="68">0</tspan>
+            <tspan x="797" dy="68">9</tspan>
+            <tspan x="797" dy="68">8</tspan>
+            <tspan x="797" dy="68">7</tspan>
+            <tspan x="797" dy="68">6</tspan>
+            <tspan x="797" dy="68">5</tspan>
+            <tspan x="797" dy="68">4</tspan>
+            <tspan x="797" dy="68">3</tspan>
+            <tspan x="797" dy="68">2</tspan>
+            <tspan x="797" dy="68">1</tspan>
+            <tspan x="797" dy="68">0</tspan>
+            <tspan x="797" dy="68">9</tspan>
+          </text>
+          <text id="alt2" x="0" y="-319" style="fill:white;font-size:60;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif">
+            <tspan x="826" dy="68">1</tspan>
+            <tspan x="826" dy="68">0</tspan>
+            <tspan x="826" dy="68">9</tspan>
+            <tspan x="826" dy="68">8</tspan>
+            <tspan x="826" dy="68">7</tspan>
+            <tspan x="826" dy="68">6</tspan>
+            <tspan x="826" dy="68">5</tspan>
+            <tspan x="826" dy="68">4</tspan>
+            <tspan x="826" dy="68">3</tspan>
+            <tspan x="826" dy="68">2</tspan>
+            <tspan x="826" dy="68">1</tspan>
+            <tspan x="826" dy="68">0</tspan>
+            <tspan x="826" dy="68">9</tspan>
+          </text>
+          <text id="alt3" x="0" y="-274" style="fill:white;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif">
+            <tspan x="855" dy="64">1</tspan>
+            <tspan x="855" dy="64">0</tspan>
+            <tspan x="855" dy="64">9</tspan>
+            <tspan x="855" dy="64">8</tspan>
+            <tspan x="855" dy="64">7</tspan>
+            <tspan x="855" dy="64">6</tspan>
+            <tspan x="855" dy="64">5</tspan>
+            <tspan x="855" dy="64">4</tspan>
+            <tspan x="855" dy="64">3</tspan>
+            <tspan x="855" dy="64">2</tspan>
+            <tspan x="855" dy="64">1</tspan>
+            <tspan x="855" dy="64">0</tspan>
+            <tspan x="855" dy="64">9</tspan>
+          </text>
+          <text id="alt45" x="0" y="242" style="fill:white;font-size:44;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif">
+            <tspan x="877" dy="36">20</tspan>
+            <tspan x="877" dy="36">00</tspan>
+            <tspan x="877" dy="36">80</tspan>
+            <tspan x="877" dy="36">60</tspan>
+            <tspan x="877" dy="36">40</tspan>
+            <tspan x="877" dy="36">20</tspan>
+            <tspan x="877" dy="36">00</tspan>
+            <tspan x="877" dy="36">80</tspan>
+          </text>
+        </g>
+        <path id="altMinus" style="fill:white" d="m 798,499.327 0,-38.71611 8.23321,0 4.94447,26.40935 4.89912,-26.40935 8.25589,0 0,38.71611 -5.10324,0 0,-30.4764 -5.42075,30.4764 -5.30739,0 -5.37539,-30.4764 0,30.4764 -5.12592,0 z" />
+        <path id="alt1000" style="stroke:lime;stroke-width:2.27;stroke-linecap:round;stroke-linejoin:round" d="m 799,487 7.75119,11.13757 m -7.77605,-23.14311 16.13448,23.18297 m 0,-35.9152 7.80979,11.223 m -16.51024,-11.75152 0.39165,0.56383 16.14682,23.20005 m -23.97477,-22.48018 23.96459,34.43445" />
+      </g>
+      <g id="altMGroup">
+        <rect id="altMBorder" x="790" y="394" width="135" height="36" style="fill:black;stroke:white;stroke-width:3;stroke-linejoin:round" />
+        <text x="900" y="426" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end;"><tspan id="altM">88888</tspan></text>      
+        <text x="917" y="426" style="fill:aqua; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan>M</tspan></text>
+      </g>
+      <!-- LDG ALT flag -->
+      <!-- TODO make implementation. -->
+      <!-- From FCOM: The landing altitude input is not available or invalid. -->
+      <!-- На ленте высоты есть желтый символ земли, который на пол-пути к аэропрту прибытия появляется. Так вот если пришло время -->
+      <!-- ему появляться, а в ФМС не вбит аэропорт прилета или полоса, то вылезет этот флаг, мол данных нет, рисовать нечего. -->
+      <g id="flagLdgAlt" style="display:none">
+        <text x="890" y="825" style="fill:#ffbf00;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>LDG</tspan></text>
+        <text x="890" y="855" style="fill:#ffbf00;font-size:34;font-family:'DreamAero737','Arial Narrow',Arial,sans-serif"><tspan>ALT</tspan></text>
+      </g>
+      <!-- baro -->
+      <g>
+        <rect id="baroRect" x="745" y="863" width="170" height="38" style="fill:none; stroke:orange; stroke-width:3;" />
+        <!-- baro -->
+        <text id="baro" x="757" y="896" style="fill:lime; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:start;"><tspan>29.92</tspan></text>
+        <text id="baroUnit" x="909" y="896" style="fill:lime; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan>HPA</tspan></text>
+        <!-- baro qnh/qfe -->
+        <rect id="baroQRect" x="920" y="868" width="52" height="33" style="fill:none; stroke:white; stroke-width:2" />
+        <text id="baroQ" x="945" y="896" style="fill:lime; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:middle;"><tspan>QFE</tspan></text>
+        <!-- std -->
+        <rect id="baroStdRect" x="770" y="853" width="90" height="47" style="fill:none; stroke:#ffbf00; stroke-width:3;" />
+        <text id="baroStd" x="815" y="896" style="fill:#ffbf00; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:60; text-anchor:middle;"><tspan>STD</tspan></text>
+        <!-- under std -->
+        <text id="baroUnderStd" x="782" y="928" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:start;"><tspan>29.92</tspan></text>
+        <text id="baroUnderStdUnit" x="904" y="928" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:end;"><tspan>IN</tspan></text>
+        <!-- under std qnh/qfe -->
+        <rect id="baroUnderStdQRect" x="920" y="901" width="52" height="31" style="fill:none; stroke:white; stroke-width:2" />
+        <text id="baroUnderStdQ" x="945" y="928" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:34; text-anchor:middle;"><tspan>QNH</tspan></text>
+      </g>
+    </g>
+  </g>
+  <!-- layer for development -->
+  <g id="devHelper" style="opacity:.3;display:none">
+    
+  </g>
+</svg>

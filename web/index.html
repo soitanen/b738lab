@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>B738 Lab — Boeing 737-800 · JSBSim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="b738">B738</span><span class="lab">LAB</span></div>
+    <div class="subtitle">Boeing 737-800 · JSBSim</div>
+    <div class="spacer"></div>
+    <div id="ver" class="ver" title="версия сервера и частота расчёта динамики"></div>
+    <div id="pauseBadge" class="badge hidden">ПАУЗА</div>
+    <div id="status" class="status">…</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="flight">Полёт</button>
+    <button class="tab" data-tab="instr">Приборы 737</button>
+    <button class="tab" data-tab="qtg">QTG-тесты</button>
+    <button class="tab" data-tab="props">Свойства JSBSim</button>
+  </nav>
+
+  <!-- ======================================================= ПОЛЁТ -->
+  <section id="page-flight" class="page active">
+    <div class="flight-grid">
+      <div class="panel pfd-panel"><object id="pfd" data="instruments/pfd.svg" type="image/svg+xml" aria-label="PFD Boeing 737-800"></object></div>
+      <div class="panel view-panel">
+        <canvas id="view3d"></canvas>
+        <div class="view-hint">3D-вид: мышью — обзор камеры (тянуть), колесо — приближение</div>
+      </div>
+
+      <aside class="panel side">
+        <div class="sec-title">ДВИГАТЕЛИ · CFM56</div>
+        <div class="engines">
+          <div class="engine">
+            <div class="lbl">Двигатель 1</div>
+            <div class="bar"><div id="n1bar-0" class="fill"></div></div>
+            <div class="big" id="n1-0">N1 0.0%</div>
+            <div class="dim" id="thr-0">Тяга 0 lb</div>
+          </div>
+          <div class="engine">
+            <div class="lbl">Двигатель 2</div>
+            <div class="bar"><div id="n1bar-1" class="fill"></div></div>
+            <div class="big" id="n1-1">N1 0.0%</div>
+            <div class="dim" id="thr-1">Тяга 0 lb</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="sec-title">МЕХАНИЗАЦИЯ И ПОЛОЖЕНИЕ РУЛЕЙ</div>
+        <table class="kv">
+          <tr><td>Закрылки</td><td id="v-flap">0°</td></tr>
+          <tr><td>Шасси</td><td id="v-gear">—</td></tr>
+          <tr><td>Стабилизатор</td><td id="v-stab">0.0 ед.</td></tr>
+          <tr><td>РВ (норм.)</td><td id="v-elev">0.000</td></tr>
+          <tr><td>Элероны (норм.)</td><td id="v-ail">0.000</td></tr>
+          <tr><td>РН (норм.)</td><td id="v-rud">0.000</td></tr>
+          <tr><td>α / β</td><td id="v-ab">0.0° / 0.0°</td></tr>
+          <tr><td>Масса</td><td id="v-weight">0 кг</td></tr>
+          <tr><td>Топливо</td><td id="v-fuel">0 кг</td></tr>
+        </table>
+
+        <div class="hr"></div>
+        <div class="sec-title">ОБЩАЯ АЭРОДИНАМИКА</div>
+        <table class="kv">
+          <tr><td>Число М</td><td id="v-mach">0.000</td></tr>
+          <tr><td>Скоростной напор</td><td id="v-qbar">0 psf</td></tr>
+          <tr><td>CL / CD</td><td id="v-clcd">0.000 / 0.0000</td></tr>
+          <tr><td>Перегрузка Nz</td><td id="v-g">0.000</td></tr>
+        </table>
+      </aside>
+
+      <div class="panel controls">
+        <div class="ctl-row">
+          <label>Сценарий
+            <select id="scenario">
+              <option value="runway">ВПП: старт, готов к взлёту</option>
+              <option value="cruise">Горизонт: 10 000 ft, 250 kt (триммер)</option>
+              <option value="climb">Набор: 5 000 ft, 250 kt (триммер)</option>
+            </select>
+          </label>
+          <button id="btn-reset">Сброс (R)</button>
+          <button id="btn-pause">Пауза (P)</button>
+          <div class="spacer"></div>
+          <span class="dim">t = <span id="v-time">0.0</span> с</span>
+          <label class="ts">×<span id="v-ts">1</span>
+            <input id="timescale" type="range" min="1" max="4" step="1" value="1">
+          </label>
+        </div>
+
+        <div class="ctl-row sliders">
+          <div class="slider-box">
+            <div class="slabel">ТЯГА <span id="s-throttle-v">0%</span></div>
+            <input id="s-throttle" type="range" min="0" max="1" step="0.01" value="0">
+          </div>
+          <div class="slider-box">
+            <div class="slabel">РУЛЬ ВЫСОТЫ (на себя +) <span id="s-pitch-v">0.00</span></div>
+            <input id="s-pitch" type="range" min="-1" max="1" step="0.05" value="0">
+          </div>
+          <div class="slider-box">
+            <div class="slabel">ЭЛЕРОНЫ (вправо +) <span id="s-roll-v">0.00</span></div>
+            <input id="s-roll" type="range" min="-1" max="1" step="0.05" value="0">
+          </div>
+          <div class="slider-box">
+            <div class="slabel">РУЛЬ НАПРАВЛЕНИЯ (вправо +) <span id="s-yaw-v">0.00</span></div>
+            <input id="s-yaw" type="range" min="-1" max="1" step="0.05" value="0">
+          </div>
+          <div class="trim-col">
+            <div class="slabel">ТРИММЕР РУЛЯ ВЫСОТЫ · <span id="s-trim-v">0.0 ед.</span></div>
+            <div class="trim-btns">
+              <button id="btn-trim-up" title="Триммер на себя (кабрирование): щелчок — шаг 0.25 ед., удержание — плавно; клавиша ]">▲ На себя</button>
+              <button id="btn-trim-down" title="Триммер от себя (пикирование): щелчок — шаг 0.25 ед., удержание — плавно; клавиша [">▼ От себя</button>
+            </div>
+          </div>
+          <div class="btn-col">
+            <button id="btn-flaps">Закрылки 5° (F)</button>
+            <button id="btn-gear">Шасси выпущены (G)</button>
+            <button id="btn-brakes">Тормоза: выкл (B)</button>
+          </div>
+        </div>
+        <div class="hint">W/S — тангаж · A/D — крен · Q/E — рыскание · PgUp/PgDn — тяга · [ / ] — триммер руля высоты (от себя / на себя) · F — закрылки · G — шасси · B — тормоза · P — пауза · R — сброс</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======================================================= ПРИБОРЫ 737-800 -->
+  <section id="page-instr" class="page">
+    <div class="instr-grid">
+      <div class="panel instr-panel area-nd"><object id="nd" data="instruments/nd.svg" type="image/svg+xml" aria-label="ND"></object></div>
+      <div class="panel instr-panel area-eng1"><object id="prieng" data="instruments/eng-primary.svg" type="image/svg+xml" aria-label="Верхний дисплей двигателей"></object></div>
+      <div class="panel instr-panel area-sys"><object id="sys" data="instruments/sys.svg" type="image/svg+xml" aria-label="Органы управления"></object></div>
+      <div class="panel instr-panel area-eng2"><object id="seceng" data="instruments/eng-secondary.svg" type="image/svg+xml" aria-label="Нижний дисплей двигателей"></object></div>
+      <div class="panel instr-info">
+        <div class="sec-title">ПРИБОРЫ BOEING 737-800</div>
+        <div class="dim">ND · верхний и нижний дисплеи двигателей · органы управления — ваши SVG-приборы (<code>web/instruments/</code>) на телеметрии JSBSim. PFD — на вкладке «Полёт».</div>
+        <div class="hr"></div>
+        <table class="kv">
+          <tr><td>Режим ND</td><td>MAP · компас 360° · 10 NM</td></tr>
+          <tr><td>MCP (окна PFD)</td><td>сценарий: <span id="instr-scn">—</span></td></tr>
+          <tr><td>EGT</td><td>оценка по N1 (нет в FDM)</td></tr>
+          <tr><td>Масло / вибрация</td><td>нет в FDM</td></tr>
+        </table>
+        <div class="hr"></div>
+        <div class="dim">Шрифт <code>DreamAero737</code> подключён (<code>web/instruments/fonts/DreamAero737.ttf</code>).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= СВОЙСТВА -->
+  <section id="page-props" class="page">
+    <div class="props-wrap">
+      <div class="panel props-head">
+        <input id="prop-filter" type="search" placeholder="фильтр по имени: flap, engine, velocities/…" spellcheck="false" autocomplete="off">
+        <select id="prop-prefix">
+          <option value="">все разделы</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="prop-live" checked> обновлять значения</label>
+        <button id="btn-runic">Применить IC (RunIC)</button>
+        <span id="prop-msg" class="prop-msg"></span>
+        <div class="spacer"></div>
+        <span id="prop-count" class="dim"></span>
+      </div>
+      <div class="panel props-table-wrap">
+        <table class="props-table">
+          <thead><tr><th>Свойство</th><th>Тип</th><th>Значение</th></tr></thead>
+          <tbody id="props-body"></tbody>
+        </table>
+      </div>
+      <div class="hint">Клик по значению — правка, Enter — применить, Esc — отмена. Значение пишется прямо в работающий FDM.
+        Свойства <code>ic/*</code> применяются после «Применить IC (RunIC)». Свойства-привязки FDM (скорости, углы…) только для чтения.</div>
+    </div>
+  </section>
+
+  <!-- ======================================================= QTG -->
+  <section id="page-qtg" class="page">
+    <div class="qtg-grid">
+      <div class="panel qtg-list-panel">
+        <div class="qtg-head">
+          <span class="sec-title">QTG — СЦЕНАРНЫЕ ТЕСТЫ</span>
+          <button id="btn-runall">Прогнать все</button>
+        </div>
+        <div id="qtg-list" class="qtg-list"></div>
+      </div>
+      <div class="panel qtg-detail">
+        <div id="qtg-title" class="qtg-title">Выберите тест слева</div>
+        <div id="qtg-desc" class="qtg-desc"></div>
+        <div class="qtg-row">
+          <span id="qtg-verdict" class="verdict"></span>
+          <span id="qtg-error" class="err"></span>
+          <div class="spacer"></div>
+          <button id="btn-runone">Прогнать</button>
+        </div>
+        <div id="qtg-checks" class="qtg-checks"></div>
+        <div class="qtg-row">
+          <label>График: <select id="qtg-output"></select></label>
+        </div>
+        <div class="chart-box"><canvas id="qtg-chart"></canvas></div>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="instruments/logic.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

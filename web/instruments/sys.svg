@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg 
+  xmlns="http://www.w3.org/2000/svg" version="1.1" width="1000" height="1000" viewBox="0 0 1000 1000" enable-background="new">
+  <style id="b738-font">@font-face{font-family:'DreamAero737';src:url('fonts/DreamAero737.ttf') format('truetype');}</style>
+  <g>
+    <rect x="0" y="0" width="1000" height="1000" fill="black" />
+    <!-- top hydraulic -->
+    <g>
+      <path d="m 277,32 448,0 c 3,0 6,3 6,6 l 0,137 c 0,3 -3,6 -6,6 l -448,0 c -3,0 -6,-3 -6,-6 l 0,-137 c 0,-3 3,-6 6,-6 z" stroke="#00ffff" stroke-width="4" fill="none" />
+      <rect x="427" y="10" width="146" height="34" fill="black" />
+      <text x="500" y="43" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>HYDRAULIC</tspan>
+      </text>
+      <text x="280" y="115" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33;">
+        <tspan>QTY %</tspan>
+      </text>
+      <text x="280" y="160" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33;">
+        <tspan>PRESS</tspan>
+      </text>
+      <text x="445" y="79" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33;">
+        <tspan>A</tspan>
+      </text>
+      <text id="otyA" x="478" y="116" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end;">
+        <tspan>99</tspan>
+      </text>
+      <text id="pressA" x="497" y="161" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end;">
+        <tspan>3000</tspan>
+      </text>
+      <text x="623" y="79" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33;">
+        <tspan>B</tspan>
+      </text>
+      <text id="otyB" x="654" y="116" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end;">
+        <tspan>99</tspan>
+      </text>
+      <text id="pressB" x="674" y="161" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end;">
+        <tspan>3000</tspan>
+      </text>
+    </g>
+    <!-- center brakes -->
+    <g>
+      <line x1="320" y1="275" x2="400" y2="275" stroke="#00ffff" stroke-width="4" />
+      <line x1="600" y1="275" x2="680" y2="275" stroke="#00ffff" stroke-width="4" />
+      <text x="500" y="284" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>BRAKE TEMP</tspan>
+      </text>
+      <text x="300" y="284" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>L</tspan>
+      </text>
+      <text x="700" y="284" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>R</tspan>
+      </text>
+      <text id="brakeLL" x="175" y="364" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>0.0</tspan>
+      </text>
+      <rect x="213" y="325" width="12" height="50" stroke="white" stroke-width="4" fill="none" />
+      <path d="m 225,325 a 35,35,0,0,1 65,0 l 0,50 a 35,35,0,0,1 -65,0 z" stroke="white" stroke-width="4" fill="none" />
+      <path d="m 320,325 a 35,35,0,0,1 65,0 l 0,50 a 35,35,0,0,1 -65,0 z" stroke="white" stroke-width="4" fill="none" />
+      <text id="brakeLR" x="435" y="364" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>0.0</tspan>
+      </text>
+      <rect x="385" y="325" width="12" height="50" stroke="white" stroke-width="4" fill="none" />
+      <text id="brakeRL" x="565" y="364" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>0.0</tspan>
+      </text>
+      <rect x="603" y="325" width="12" height="50" stroke="white" stroke-width="4" fill="none" />
+      <path d="m 615,325 a 35,35,0,0,1 65,0 l 0,50 a 35,35,0,0,1 -65,0 z" stroke="white" stroke-width="4" fill="none" />
+      <path d="m 710,325 a 35,35,0,0,1 65,0 l 0,50 a 35,35,0,0,1 -65,0 z" stroke="white" stroke-width="4" fill="none" />
+      <rect x="775" y="325" width="12" height="50" stroke="white" stroke-width="4" fill="none" />
+      <text id="brakeRR" x="825" y="364" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>0.0</tspan>
+      </text>
+    </g>
+    <!-- bottom controls -->
+    <g>
+      <line x1="123" y1="530" x2="137" y2="530" stroke="white" stroke-width="4" stroke-linecap="round" />
+      <line x1="130" y1="530" x2="130" y2="728" stroke="white" stroke-width="4" />
+      <line x1="123" y1="629" x2="137" y2="629" stroke="white" stroke-width="5" stroke-linecap="round" />
+      <line x1="123" y1="728" x2="137" y2="728" stroke="white" stroke-width="4" stroke-linecap="round" />
+      <path id="ailL" d="m 117,629 -18,-8 0,16 z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round" />
+      <text x="132" y="777" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>AIL</tspan>
+      </text>
+      <line x1="251" y1="530" x2="265" y2="530" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <line x1="258" y1="530" x2="258" y2="629" stroke="white" stroke-width="4" />
+      <line x1="251" y1="629" x2="265" y2="629" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      <path id="fltSplrL" d="m 245,629 -18,-8 0,16 z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round" />
+      <text x="258" y="677" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>FLT</tspan>
+      </text>
+      <text x="258" y="702" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>SPLR</tspan>
+      </text>
+      <line x1="493" y1="530" x2="507" y2="530" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <line x1="500" y1="530" x2="500" y2="728" stroke="white" stroke-width="4" />
+      <line x1="493" y1="629" x2="507" y2="629" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      <line x1="493" y1="728" x2="507" y2="728" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <path id="elevL" d="m 487,629 -18,-8 0,16 z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round" />
+      <path id="elevR" d="m 513,629  18,-8 0,16 z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round"  />
+      <text x="500" y="777" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>ELEV</tspan>
+      </text>
+      <line x1="735" y1="530" x2="749" y2="530" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <line x1="742" y1="530" x2="742" y2="629" stroke="white" stroke-width="4" />
+      <line x1="735" y1="629" x2="749" y2="629" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      <path id="fltSplrR" d="m 755,629 18,-8 0,16 z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round" />
+      <text x="742" y="677" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>FLT</tspan>
+      </text>
+      <text x="742" y="702" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>SPLR</tspan>
+      </text>
+      <line x1="863" y1="530" x2="877" y2="530" stroke="white" stroke-width="4" stroke-linecap="round"  />
+      <line x1="870" y1="530" x2="870" y2="728" stroke="white" stroke-width="4" />
+      <line x1="863" y1="629" x2="877" y2="629" stroke="white" stroke-width="5" stroke-linecap="round"  />
+      <line x1="863" y1="728" x2="877" y2="728" stroke="white" stroke-width="4" stroke-linecap="round"  />
+      <path id="ailR" d="m 883,629 18,-8 0,16 z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round" />
+      <text x="868" y="777" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>AIL</tspan>
+      </text>
+      <line x1="400" y1="868" x2="400" y2="882" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <line x1="400" y1="875" x2="600" y2="875" stroke="white" stroke-width="4" />
+      <line x1="500" y1="868" x2="500" y2="882" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      <line x1="600" y1="868" x2="600" y2="882" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <path id="rudder" d="m 500,888 -8,18 16,0 z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+      <text x="500" y="935" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>RUDDER</tspan>
+      </text>
+    </g>
+    <!-- SERVICE MODE -->
+    <g id="serviceMode" style="display:block">
+      <text id="servRudder" x="500" y="970" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text id="servElevator" x="500" y="812" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text id="servElevatorDeg" x="500" y="520" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>19.2°</tspan>
+      </text>
+      <text id="servAilerone" x="132" y="812" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text x="130" y="43" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>TILLER CPT</tspan>
+      </text>
+      <text id="servTillerCPT" x="130" y="78" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text x="870" y="43" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>TILLER F/O</tspan>
+      </text>
+      <text id="servTillerFO" x="870" y="78" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text x="130" y="185" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>BRAKE PEDALS</tspan>
+      </text>
+      <text x="130" y="220" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>CAPTAIN</tspan>
+      </text>
+      <text x="70" y="255" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>L</tspan>
+      </text>
+      <text id="servBrkCptL" x="70" y="290" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text x="190" y="255" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>R</tspan>
+      </text>
+      <text id="servBrkCptR" x="190" y="290" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text x="870" y="185" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>BRAKE PEDALS</tspan>
+      </text>
+      <text x="870" y="220" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>FIRST OFFICER</tspan>
+      </text>
+      <text x="810" y="255" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>L</tspan>
+      </text>
+      <text id="servBrkFoL" x="810" y="290" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text x="930" y="255" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>R</tspan>
+      </text>
+      <text id="servBrkFoR" x="930" y="290" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:middle;">
+        <tspan>1000</tspan>
+      </text>
+      <text x="870" y="935" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>STAB TRIM</tspan>
+      </text>
+      <text id="servStabTrim" x="850" y="970" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44; text-anchor:end;">
+        <tspan>13.95</tspan>
+      </text>
+      <text x="900" y="970" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33; text-anchor:middle;">
+        <tspan>UNITS</tspan>
+      </text>
+      <text x="20" y="935" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33;">
+        <tspan>NOSEWHEEL</tspan>
+      </text>
+      <text id="servNoseWheel" x="70" y="970" style="fill:white; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:44;">
+        <tspan>78°</tspan>
+      </text>
+      <text x="20" y="970" style="fill:#00ffff; font-family:'DreamAero737','Arial Narrow',Arial,sans-serif; font-size:33;">
+        <tspan>POS</tspan>
+      </text>
+    </g>
+  </g>
+  <!-- layer for development -->
+  <g id="devHelper" style="opacity:.3; display:none">
+    
+  </g>
+</svg>

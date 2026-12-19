@@ -1,0 +1,71 @@
+{
+  "id": "flaps_extension",
+  "title": "Выпуск закрылков (сопротивление и прирост подъёмной силы)",
+  "description": "Из триммерного полёта 250 kt / 10 000 ft закрылки выпускаются до положения 0.5. Кинематика модели: 0→0.125 за 13 с, далее 3+4+2 с, итого ~22 с. Ожидается рост аэродинамического сопротивления от закрылков и снижение скорости.",
+  "dt": 0.01,
+  "outputDt": 0.25,
+  "duration": 40.0,
+  "init": {
+    "propulsion/set-running": -1,
+    "/autopilot/internal/servo-throttle[0]": 0.543,
+    "/autopilot/internal/servo-throttle[1]": 0.543,
+    "fcs/elevator-cmd-norm": -0.592,
+    "fcs/flap-cmd-norm": 0.0,
+    "gear/gear-cmd-norm": 0.0,
+    "ic/lat-gc-deg": 45.0,
+    "ic/long-gc-deg": 10.0,
+    "ic/h-sl-ft": 10000.0,
+    "ic/psi-true-deg": 90.0,
+    "ic/phi-deg": 0.0,
+    "ic/vc-kts": 250.0,
+    "ic/alpha-deg": 3.125
+  },
+  "preset": {
+    "fcs/pitch-trim-sum": -0.592,
+    "propulsion/engine/n1": 65.5,
+    "propulsion/engine[1]/n1": 65.5,
+    "propulsion/engine/n2": 83.75,
+    "propulsion/engine[1]/n2": 83.75
+  },
+  "ramps": [
+    {
+      "prop": "fcs/flap-cmd-norm",
+      "from": 0.0,
+      "to": 0.5,
+      "t0": 1.0,
+      "t1": 2.0
+    }
+  ],
+  "outputs": [
+    "velocities/vc-kts",
+    "aero/alpha-deg",
+    "aero/coefficient/CDflap",
+    "position/h-sl-ft",
+    "accelerations/Nz",
+    "fcs/flap-pos-norm",
+    "attitude/theta-deg"
+  ],
+  "checks": [
+    {
+      "name": "Закрылки выпущены (0.5)",
+      "kind": "final",
+      "prop": "fcs/flap-pos-norm",
+      "min": 0.48,
+      "max": 0.52
+    },
+    {
+      "name": "Сила сопротивления от закрылков появилась",
+      "kind": "final",
+      "prop": "aero/coefficient/CDflap",
+      "min": 500.0,
+      "max": 200000.0
+    },
+    {
+      "name": "Скорость снизилась",
+      "kind": "final",
+      "prop": "velocities/vc-kts",
+      "min": 150.0,
+      "max": 246.0
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<!-- Автогенерировано b738lab/tools/prepare_aircraft.py.
+     Слой совместимости: свойства, которыми во FlightGear управляет GUI/Nasal. -->
+<system name="FGCompat">
+  <!-- Топливная панель: все насосы включены, перекрёстной подачи нет -->
+  <property value="1">/controls/fuel/tank[0]/pump-aft</property>
+  <property value="1">/controls/fuel/tank[0]/pump-fwd</property>
+  <property value="1">/controls/fuel/tank[1]/pump-aft</property>
+  <property value="1">/controls/fuel/tank[1]/pump-fwd</property>
+  <property value="1">/controls/fuel/tank[2]/pump-left</property>
+  <property value="1">/controls/fuel/tank[2]/pump-right</property>
+  <property value="0">/controls/fuel/crossfeed</property>
+  <!-- Landing-time: во FlightGear обновляется Nasal-ом. Огромное значение
+       отключает логику high-idle после посадки. -->
+  <property value="1e9">/b737/sensors/landing-time</property>
+  <!-- Панель FlightGear: демпфер рыскания включён, спойлеры убраны -->
+  <property value="1">/b737/controls/flight/yaw-damper</property>
+  <property value="0">/b737/controls/flight/spoilers-lever-pos</property>
+  <property value="1">/b737/sensors/air-ground</property>
+  <!-- Реверс тяги (0..1), управляется приложением -->
+  <property value="0">/engines/engine[0]/reverser-pos-norm</property>
+  <property value="0">/engines/engine[1]/reverser-pos-norm</property>
+  <!-- Тормозные педали (0..1), управляются приложением -->
+  <property value="0">fcs/brake-left-cmd</property>
+  <property value="0">fcs/brake-right-cmd</property>
+  <!-- Триммер стабилизатора / autobrake (панель FlightGear) -->
+  <property value="0">fcs/stabilizer/trim-rate</property>
+  <property value="5">fcs/stabilizer/stab-target</property>
+  <property value="0">fcs/autobrake/autobrake-in-use</property>
+  <property value="0">fcs/autobrake/start-time-sec</property>
+  <property value="0">fcs/autobrake/target-decel-fps_sec2</property>
+  <!-- Буфер сервоприводов тяги (пишется из приложения) -->
+  <property value="0">/autopilot/internal/servo-throttle[0]</property>
+  <property value="0">/autopilot/internal/servo-throttle[1]</property>
+  <!-- Температура наружного воздуха в °C (в FlightGear её считает Nasal) -->
+  <channel name="Compat">
+    <fcs_function name="/environment/temperature-degc">
+      <function>
+        <product>
+          <difference>
+            <property>atmosphere/T-R</property>
+            <value>459.67</value>
+          </difference>
+          <value>0.5555556</value>
+        </product>
+      </function>
+    </fcs_function>
+  </channel>
+</system>

@@ -1,0 +1,75 @@
+{
+  "id": "ground_roll_brakes",
+  "title": "Разбег и торможение на ВПП",
+  "description": "Старт на земле с полностью открытой тягой (закрылки 0.2). При достижении 80 kt тяга убирается и включаются тормоза. Проверяется разгон, торможение и отсутствие отрыва.",
+  "dt": 0.01,
+  "outputDt": 0.25,
+  "duration": 60.0,
+  "init": {
+    "propulsion/set-running": -1,
+    "/autopilot/internal/servo-throttle[0]": 1.0,
+    "/autopilot/internal/servo-throttle[1]": 1.0,
+    "fcs/elevator-cmd-norm": 0.0,
+    "fcs/flap-cmd-norm": 0.2,
+    "gear/gear-cmd-norm": 1.0,
+    "ic/lat-gc-deg": 55.4,
+    "ic/long-gc-deg": 37.9,
+    "ic/h-sl-ft": 0.0,
+    "ic/psi-true-deg": 90.0,
+    "ic/vc-kts": 0.0
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "when": {
+        "prop": "velocities/vc-kts",
+        "op": ">=",
+        "value": 80
+      },
+      "set": {
+        "/autopilot/internal/servo-throttle[0]": 0.0,
+        "/autopilot/internal/servo-throttle[1]": 0.0,
+        "fcs/brake-left-cmd": 1.0,
+        "fcs/brake-right-cmd": 1.0
+      }
+    }
+  ],
+  "outputs": [
+    "velocities/vc-kts",
+    "gear/wow",
+    "accelerations/udot-ft_sec2",
+    "position/h-sl-ft"
+  ],
+  "checks": [
+    {
+      "name": "Разгон до ~80 kt",
+      "kind": "peak",
+      "prop": "velocities/vc-kts",
+      "min": 60.0,
+      "max": 130.0
+    },
+    {
+      "name": "Самолёт остаётся на земле",
+      "kind": "min",
+      "prop": "gear/wow",
+      "from": 2.0,
+      "limit": 0.5
+    },
+    {
+      "name": "Торможение (замедление)",
+      "kind": "trough",
+      "prop": "accelerations/udot-ft_sec2",
+      "from": 0.0,
+      "to": 35.0,
+      "min": -60.0,
+      "max": -2.0
+    },
+    {
+      "name": "Самолёт остановился",
+      "kind": "final",
+      "prop": "velocities/vc-kts",
+      "min": 0.0,
+      "max": 15.0
+    }
+  ]
+}

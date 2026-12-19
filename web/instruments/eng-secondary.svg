@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1000" height="1000" viewBox="0 0 1000 1000" enable-background="new">
+  <style id="b738-font">@font-face{font-family:'DreamAero737';src:url('fonts/DreamAero737.ttf') format('truetype');}</style>
+  <g>
+    <!-- n2 -->
+    <g>
+      <!-- eng1 n2 260 110 x 90 -->
+      <line x1="352" y1="110" x2="370" y2="110" style="stroke:red; stroke-width:4;" transform="rotate(210 260 110)" />
+      <path id="eng1n2bg" d="" style="fill:#333" />
+      <path id="eng1n2" d="M 182.05771365940052 65 A 90 90 0 1 0 350 110" style="fill:none; stroke:#cccccc; stroke-width:4" />
+      <rect id="eng1n2NBox" x="260" y="45" width="140" height="50" style="stroke:white; stroke-width:4; stroke-linejoin:round" />
+      <text id="eng1n2N" x="395" y="87" style="fill:white; font-family:'Liberation Sans'; font-size:50; text-anchor:end;"><tspan id="eng1n1NVal">108.8</tspan></text>
+      <line id="eng1n2line" x1="262" y1="110" x2="349" y2="110" style="stroke:white; stroke-width:5; stroke-linecap:round" />
+      
+      <!-- n2 label -->
+      <text x="390" y="210" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:32; text-anchor:middle;" transform="scale(.75 1) translate(142 0)"><tspan>N</tspan></text>
+      <text x="410" y="220" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:26; text-anchor:middle;" transform="scale(.75 1) translate(142 0)"><tspan>2</tspan></text>
+      
+      <!-- eng2 n2 540 110 x 90 -->
+      <line x1="632" y1="110" x2="650" y2="110" style="stroke:red; stroke-width:4;" transform="rotate(210 540 110)" />
+      <path id="eng2n2bg" d="" style="fill:#333" />
+      <path id="eng2n2" d="M 462.0577136594005 65 A 90 90 0 1 0 630 110" style="fill:none; stroke:#cccccc; stroke-width:5" />
+      <rect id="eng2n2NBox" x="540" y="45" width="140" height="50" style="stroke:white; stroke-width:4; stroke-linejoin:round" />
+      <text id="eng2n2N" x="675" y="87" style="fill:white; font-family:'Liberation Sans'; font-size:50; text-anchor:end;"><tspan id="eng2n1NVal">98.8</tspan></text>      
+      <line id="eng2n2line" x1="542" y1="110" x2="629" y2="110" style="stroke:white; stroke-width:5; stroke-linecap:round" />
+    </g>
+
+    <!-- ff -->
+    <g>
+      <!-- eng1 ff -->
+      <rect x="170" y="245" width="140" height="40" style="fill:none; stroke:white; stroke-width:5;"/>
+      <text id="eng1ff" x="305" y="279" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan id="eng1ffVal">8.88</tspan></text>
+      
+      <!-- ff label -->
+      <text x="400" y="275" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:32; text-anchor:middle;" transform="scale(.75 1) translate(136 0)"><tspan>FF</tspan></text>
+      
+      <!-- eng2 ff -->
+      <rect x="490" y="245" width="140" height="40" style="fill:none; stroke:white; stroke-width:5;"/>
+      <text id="eng2ff" x="625" y="279" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan id="eng2ffVal">1.88</tspan></text>
+    </g>
+
+    <!-- oil press -->
+    <g>
+      <rect id="eng1oilpressBox" x="230" y="390" width="80" height="40" style="stroke:white; stroke-width:4; stroke-linecap:round;" />
+      <line id="eng1oilpressOrange" x1="320" y1="410" x2="332" y2="410" style="stroke:orange; stroke-width:4;" />
+      <line x1="320" y1="350" x2="320" y2="470" style="stroke:white; stroke-width:4;"/>
+      <line x1="315" y1="470" x2="340" y2="470" style="stroke:red; stroke-width:4;" />
+      <text id="eng1oilpress" x="305" y="424" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan id="eng1oilpressVal">150</tspan></text>
+      
+      <path id="eng1oilpressArr" d="m 330,410 22,-8 0,16 z" style="fill:white;" />
+
+      <!-- oil press label -->
+      <text x="400" y="400" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:32; text-anchor:middle;" transform="scale(.75 1) translate(136 0)"><tspan>OIL</tspan></text>
+      <text x="400" y="430" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:32; text-anchor:middle;" transform="scale(.75 1) translate(136 0)"><tspan>PRESS</tspan></text>
+
+      <path id="eng2oilpressArr" d="m 470,410 -22,-8 0,16 z" style="fill:white;" />
+
+      <rect id="eng2oilpressBox" x="490" y="390" width="80" height="40" style="stroke:white; stroke-width:4; stroke-linecap:round;" />
+      <line id="eng2oilpressOrange" x1="480" y1="410" x2="468" y2="410" style="stroke:orange; stroke-width:4;" />
+      <line x1="480" y1="350" x2="480" y2="470" style="stroke:white; stroke-width:4;"/>
+      <line x1="485" y1="470" x2="460" y2="470" style="stroke:red; stroke-width:4;" />
+      <text id="eng2oilpress" x="565" y="424" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan id="eng2oilpressVal">888</tspan></text>
+    </g>
+
+    <!-- oil temp label -->
+    <g>
+      <rect id="eng1oiltempBox" x="230" y="580" width="80" height="40" style="stroke:white; stroke-width:4; stroke-linecap:round;" />
+      <line id="eng1oiltempOrange" x1="320" y1="551.6" x2="332" y2="551.6" style="stroke:orange; stroke-width:4;" />
+      <line x1="320" y1="540" x2="320" y2="660" style="stroke:white; stroke-width:4;"/>
+      <line x1="315" y1="540" x2="340" y2="540" style="stroke:red; stroke-width:4;" />
+      <text id="eng1oiltemp" x="305" y="614" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan id="eng1oiltempVal">150</tspan></text>
+
+      <path id="eng1oiltempArr" d="m 330,600 22,-8 0,16 z" style="fill:white;" />
+
+      <text x="400" y="590" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:32; text-anchor:middle;" transform="scale(.75 1) translate(136 0)"><tspan>OIL</tspan></text>
+      <text x="400" y="620" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:32; text-anchor:middle;" transform="scale(.75 1) translate(136 0)"><tspan>TEMP</tspan></text>
+
+      <path id="eng2oiltempArr" d="m 470,600 -22,-8 0,16 z" style="fill:white;" />
+
+      <rect id="eng2oiltempBox" x="490" y="580" width="80" height="40" style="stroke:white; stroke-width:4; stroke-linecap:round;" />
+      <line id="eng2oiltempOrange" x1="480" y1="551.6" x2="468" y2="551.6" style="stroke:orange; stroke-width:4;" />
+      <line x1="480" y1="540" x2="480" y2="660" style="stroke:white; stroke-width:4;"/>
+      <line x1="485" y1="540" x2="460" y2="540" style="stroke:red; stroke-width:4;" />
+      <text id="eng2oiltemp" x="565" y="614" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan id="eng2oiltempVal">888</tspan></text>
+    </g>
+
+    <!-- oil qty label -->
+    <g>
+      <rect x="250" y="690" width="60" height="40" style="stroke:white; stroke-width:4; stroke-linecap:round;" />
+      <text x="305" y="724" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan>15</tspan></text>
+
+      <text x="400" y="720" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:32; text-anchor:middle;" transform="scale(.75 1) translate(136 0)"><tspan>OIL QTY</tspan></text>
+
+      <rect x="490" y="690" width="60" height="40" style="stroke:white; stroke-width:4; stroke-linecap:round;" />
+      <text x="545" y="724" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan>15</tspan></text>
+    </g>
+
+    <!-- vib label -->
+    <g>
+      <rect x="240" y="830" width="70" height="40" style="stroke:white; stroke-width:4; stroke-linecap:round;" />
+      <line x1="320" y1="790" x2="320" y2="910" style="stroke:white; stroke-width:4;" />
+      <line x1="320" y1="814" x2="330" y2="814" style="stroke:white; stroke-width:4;" />
+      <line x1="318" y1="817" x2="322" y2="817" style="stroke:black; stroke-width:2;" />
+      <text id="eng1vib" x="305" y="864" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan id="eng1vibVal">1.6</tspan></text>
+
+      <path id="eng1vibArr" d="m 330,850 22,-8 0,16 z" style="fill:white;" />
+
+      <text x="400" y="860" style="fill:#00ffff; font-family:'Liberation Sans'; font-size:32; text-anchor:middle;" transform="scale(.75 1) translate(136 0)"><tspan>VIB</tspan></text>
+
+      <path id="eng2vibArr" d="m 470,850 -22,-8 0,16 z" style="fill:white;" />
+
+      <rect x="490" y="830" width="70" height="40" style="stroke:white; stroke-width:4; stroke-linecap:round;" />
+      <line x1="480" y1="790" x2="480" y2="910" style="stroke:white; stroke-width:4;" />
+      <line x1="480" y1="814" x2="470" y2="814" style="stroke:white; stroke-width:4;" />
+      <line x1="478" y1="817" x2="482" y2="817" style="stroke:black; stroke-width:2;" />
+      <text id="eng2vib" x="555" y="864" style="fill:white; font-family:'Liberation Sans'; font-size:40; text-anchor:end;"><tspan id="eng2vibVal">0.8</tspan></text>
+    </g>
+  </g>
+  <!-- layer for development -->
+  <g id="devHelper" style="opacity:.3; display:none">
+    
+    <path d="m 310,0 0,1000" style="stroke:red; stroke-width:2" />
+    <path d="m 490,0 0,1000" style="stroke:red; stroke-width:2" />
+    <rect x="0" y="0" width="1000" height="1000" style="fill:none;stroke:red;stroke-width:2" />
+  </g>
+</svg>

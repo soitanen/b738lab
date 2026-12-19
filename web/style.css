@@ -1,0 +1,207 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: #0a0f16;
+  color: #dfe7ef;
+  font: 13px/1.35 system-ui, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
+  overflow: hidden;
+}
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 16px; height: 52px; background: #0d141d; flex: 0 0 auto;
+}
+.brand { display: flex; gap: 0; font-size: 22px; font-weight: 800; letter-spacing: .5px; }
+.brand .b738 { color: #f0b400; }
+.brand .lab { color: #dfe7ef; margin-left: 4px; }
+.subtitle { color: #7e93a7; margin-left: 8px; }
+.spacer { flex: 1 1 auto; }
+.status { color: #8ea3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+.badge { background: #f0b400; color: #0a0f16; font-weight: 700; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+.hidden { display: none !important; }
+
+.tabs { display: flex; background: #0d141d; border-bottom: 1px solid #1c2a3a; flex: 0 0 auto; }
+.tab {
+  background: none; border: 0; color: #8ea3b8; font: inherit; font-size: 14px;
+  padding: 10px 26px; cursor: pointer; border-bottom: 2px solid transparent;
+}
+.tab.active { color: #f0b400; border-bottom-color: #f0b400; font-weight: 600; }
+
+.page { display: none; flex: 1 1 auto; min-height: 0; padding: 12px; }
+.page.active { display: flex; flex-direction: column; }
+
+.panel { background: #111821; border-radius: 8px; border: 1px solid #1c2a3a; }
+
+/* ---------------- полёт ---------------- */
+.flight-grid {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; gap: 10px;
+  grid-template-columns: minmax(300px, 1.05fr) minmax(340px, 1.25fr) 320px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "pfd view side" "controls controls controls";
+}
+.pfd-panel {
+  grid-area: pfd; background: #000; position: relative; min-height: 0; overflow: hidden;
+  /* PFD 737-800 — квадратный SVG 1000×1000: держим панель квадратом, чтобы не было пустых полей */
+  aspect-ratio: 1 / 1; align-self: center; justify-self: center; width: 100%; max-height: 100%;
+}
+.pfd-panel object { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.view-panel { grid-area: view; position: relative; overflow: hidden; min-height: 0; background: #000; }
+.view-panel canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.view-hint { position: absolute; left: 8px; bottom: 6px; color: #9fb4c8; font-size: 11px; opacity: .75; pointer-events: none; }
+
+.side { grid-area: side; padding: 10px 12px; overflow-y: auto; min-height: 0; }
+.sec-title { color: #f0b400; font-weight: 700; font-size: 12px; letter-spacing: .3px; margin-bottom: 6px; }
+.hr { height: 1px; background: #1c2a3a; margin: 9px 0; }
+.engines { display: flex; gap: 14px; }
+.engine { flex: 1; }
+.engine .lbl { color: #7e93a7; font-size: 12px; }
+.bar { height: 12px; background: #0a1017; border: 1px solid #1e2c3a; border-radius: 3px; overflow: hidden; margin: 3px 0; }
+.bar .fill { height: 100%; width: 0%; background: #55677a; border-radius: 3px; }
+.big { font-size: 15px; font-weight: 700; }
+.dim { color: #8ea3b8; font-size: 12px; }
+.kv { width: 100%; border-collapse: collapse; }
+.kv td { padding: 2px 0; }
+.kv td:first-child { color: #7e93a7; }
+.kv td:last-child { text-align: right; }
+
+.controls { grid-area: controls; padding: 8px 12px 6px; }
+.ctl-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ctl-row + .ctl-row { margin-top: 6px; }
+.ctl-row label { color: #8ea3b8; display: flex; align-items: center; gap: 6px; }
+.ctl-row label.ts { gap: 4px; }
+.ctl-row label.ts input { width: 90px; }
+select, button {
+  background: #1b2430; color: #dfe7ef; border: 1px solid #2b3c4f; border-radius: 5px;
+  padding: 5px 10px; font: inherit; cursor: pointer;
+}
+select { min-width: 300px; }
+button:hover { border-color: #f0b400; }
+.sliders { align-items: flex-end; }
+.slider-box { flex: 1 1 150px; min-width: 130px; }
+.slabel { color: #8ea3b8; font-size: 11px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+input[type=range] { width: 100%; accent-color: #f0b400; }
+.btn-col { display: flex; flex-direction: column; gap: 4px; }
+.btn-col button { font-size: 12px; padding: 3px 8px; }
+.hint { color: #55677a; font-size: 11px; margin-top: 4px; }
+
+/* ---------------- QTG ---------------- */
+.qtg-grid { flex: 1 1 auto; min-height: 0; display: grid; gap: 10px; grid-template-columns: 400px 1fr; }
+.qtg-list-panel { display: flex; flex-direction: column; padding: 10px 12px; min-height: 0; }
+.qtg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.qtg-list { overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 5px; }
+.qtg-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px;
+  background: #0c131b; border: 1px solid #1e2c3a; cursor: pointer;
+}
+.qtg-item.sel { background: #1d2b3a; border-color: #f0b400; }
+.qtg-item .tt { flex: 1 1 auto; min-width: 0; }
+.qtg-item .tt .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qtg-item .tt .i { color: #6f8598; font-size: 11px; }
+.qtg-item .st { font-weight: 700; font-size: 12px; color: #55677a; }
+.qtg-item .st.pass { color: #4ad06f; }
+.qtg-item .st.fail { color: #f25555; }
+
+.qtg-detail { padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; gap: 6px; }
+.qtg-title { font-size: 16px; font-weight: 700; }
+.qtg-desc { color: #7e93a7; font-size: 12px; }
+.qtg-row { display: flex; align-items: center; gap: 10px; }
+.verdict { font-size: 18px; font-weight: 800; }
+.verdict.pass { color: #4ad06f; }
+.verdict.fail { color: #f25555; }
+.err { color: #f25555; font-size: 12px; }
+.qtg-checks { overflow-y: auto; max-height: 170px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.qtg-checks .ck { display: flex; gap: 6px; white-space: nowrap; }
+.qtg-checks .ck.ok { color: #aebdcc; }
+.qtg-checks .ck.bad { color: #f25555; }
+.chart-box { flex: 1 1 auto; min-height: 160px; position: relative; }
+.chart-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+@media (max-width: 1100px) {
+  .flight-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "pfd view" "side side" "controls controls";
+    grid-template-rows: auto auto auto;
+    overflow-y: auto;
+  }
+  /* в auto-строке высоту задаёт квадратный PFD, 3D-вид тянется по нему */
+  .pfd-panel { align-self: start; max-height: none; min-height: 260px; }
+  .view-panel { min-height: 260px; }
+}
+
+/* ---------------- свойства JSBSim ---------------- */
+.props-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.props-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; flex-wrap: wrap; flex: 0 0 auto; }
+.props-head input[type=search] {
+  background: #0c131b; color: #dfe7ef; border: 1px solid #2b3c4f; border-radius: 5px;
+  padding: 6px 10px; font: inherit; width: 340px; outline: none;
+}
+.props-head input[type=search]:focus { border-color: #f0b400; }
+.props-head select { min-width: 170px; }
+.chk { color: #8ea3b8; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.prop-msg { font-size: 12px; }
+.prop-msg.ok { color: #4ad06f; }
+.prop-msg.err { color: #f25555; }
+.props-table-wrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.props-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.props-table th {
+  position: sticky; top: 0; background: #0d141d; color: #8ea3b8; text-align: left;
+  padding: 6px 10px; font-weight: 600; border-bottom: 1px solid #1c2a3a; z-index: 1;
+}
+.props-table td { padding: 3px 10px; border-bottom: 1px solid #141e29; vertical-align: middle; }
+.props-table tr:hover td { background: #131c27; }
+.props-table td.nm { color: #c9d6e2; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.props-table td.tp { color: #6f8598; width: 70px; }
+.props-table td.vl { width: 40%; }
+.props-table td.vl .val {
+  display: inline-block; min-width: 120px; padding: 1px 6px; border-radius: 4px; cursor: text;
+  font-family: ui-monospace, Menlo, Consolas, monospace; color: #f0d27a; border: 1px solid transparent;
+}
+.props-table td.vl .val:hover { border-color: #3b4f66; background: #0c131b; }
+.props-table td.vl .val.flash-ok { background: #123a22; }
+.props-table td.vl .val.flash-err { background: #4a1515; }
+.props-table td.vl input {
+  background: #0a1017; color: #f0d27a; border: 1px solid #f0b400; border-radius: 4px;
+  font: 12px ui-monospace, Menlo, Consolas, monospace; padding: 1px 6px; width: 96%; outline: none;
+}
+.props-table .empty { color: #55677a; padding: 18px 10px; }
+
+/* ---------------- версия в шапке ---------------- */
+.ver { font-size: 11px; color: #6f8598; margin-right: 10px; white-space: nowrap; }
+.ver.warn { color: #f25555; font-weight: 600; }
+
+/* ---------------- триммер руля высоты ---------------- */
+.trim-col { flex: 0 0 auto; min-width: 178px; }
+.trim-btns { display: flex; gap: 4px; }
+.trim-btns button { font-size: 12px; padding: 3px 8px; white-space: nowrap; touch-action: none; user-select: none; }
+.trim-btns button.held { border-color: #f0b400; background: #3a2f10; color: #ffd166; }
+
+/* ---------------- приборы 737-800 (SVG пользователя) ---------------- */
+.instr-grid {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1.28fr) minmax(0, 1fr);
+  grid-template-areas: "nd eng1 info" "sys eng2 info";
+}
+.instr-panel { background: #000; overflow: hidden; position: relative; min-height: 0; }
+.instr-panel object { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.area-nd { grid-area: nd; } .area-eng1 { grid-area: eng1; }
+.area-sys { grid-area: sys; } .area-eng2 { grid-area: eng2; }
+.instr-info { grid-area: info; padding: 10px 12px; overflow-y: auto; min-height: 0; }
+.instr-info code { color: #f0b400; }
+
+@media (max-width: 1100px) {
+  .instr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none; grid-auto-rows: auto;
+    grid-template-areas: "nd eng1" "sys eng2" "info info";
+  }
+  .instr-panel { aspect-ratio: 1 / 1; }
+}
+@media (max-height: 620px) {
+  #page-instr { overflow-y: auto; }
+  .instr-grid { grid-template-rows: auto auto; }
+  .instr-panel { min-height: 240px; }
+}
