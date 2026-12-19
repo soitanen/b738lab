@@ -146,6 +146,33 @@ function syncSimStart(s) {
   }
 }
 
+// ------------------------------------------------ динамический рельеф в JSBSim
+// JSBSim сам по себе не знает DEM: его ground reactions и AGL используют
+// position/terrain-elevation-asl-ft. Свойство доступно для записи и на лету
+// меняет ic/terrain-elevation-ft и metrics/terrain-radius. Поэтому при полёте
+// подставляем сюда реальную высоту рельефа под самолётом (effectiveElevation:
+// DEM + выравнивание аэродромов) — можно снижаться ниже высоты аэродрома
+// взлёта (например, в Гранд-Каньон из KGCN), а земля остаётся там, где она
+// есть на самом деле. Обновляем при смещении/изменении высоты, не чаще 4 Гц.
+const simTerrain = { lastAt: 0, lastAltM: null, busy: false };
+
+function syncSimTerrain() {
+  if (!scene.worldReady || !scene.headingReady || selectingStart) return;
+  if (simFix.busy || simFix.awaiting) return;      // не мешаем runIC
+  const altM = scene.airElev;
+  if (!Number.isFinite(altM)) return;
+  const now = performance.now();
+  if (simTerrain.busy || now - simTerrain.lastAt < 250) return;
+  const changed = simTerrain.lastAltM == null || Math.abs(altM - simTerrain.lastAltM) > 1;
+  if (!changed && now - simTerrain.lastAt < 2000) return;   // без изменений — редко
+  simTerrain.busy = true;
+  simTerrain.lastAt = now;
+  simTerrain.lastAltM = altM;
+  setSimProp("position/terrain-elevation-asl-ft", altM / 0.3048).catch(() => {
+    simTerrain.lastAltM = null;                    // повторим на следующем кадре
+  }).finally(() => { simTerrain.busy = false; });
+}
+
 function ensureAirportPicker() {
   if (airportPicker || !scene.worldReady || !scene.start) return;
   activeStart = Object.assign({}, scene.start);
@@ -172,6 +199,8 @@ async function selectStart(start) {
   scene.setStart(start);
   simFix.awaiting = false;
   simFix.done = false;
+  simTerrain.lastAltM = null;
+  simTerrain.lastAt = 0;
   st.displayHdgTrue = start.heading_true_deg;
   try {
     await api("/api/control", { scenario: st.scenario || "runway" });
@@ -838,6 +867,7 @@ function frame() {
     const tel = renderTel();
     st.rendered = tel;                 // последний отрисованный кадр (для диагностики/тестов)
     scene.update(tel);
+    syncSimTerrain();                  // рельеф JSBSim = реальный DEM под самолётом
     st.magVarDeg = scene.magVarDeg || 0;
     st.displayHdgTrue = (scene.worldReady && !scene.headingReady) ? currentStart().heading_true_deg : null;
     const tnow = performance.now();    // PFD — ваш SVG Boeing 737-800, ~30 раз/с
