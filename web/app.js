@@ -2,6 +2,7 @@
 import { Scene3D } from "./scene3d.js";
 import { Chart } from "./chart.js";
 import { Instruments } from "./instruments.js";
+import { AirportPicker } from "./airportpicker.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -44,12 +45,16 @@ const chart = new Chart($("qtg-chart"));
 
 // ------------------------------------------------ реальный курс самолёта в JSBSim
 // Сервер b738lab-web при старте/сбросе любого сценария зашивает в начальные
-// условия курс 90° (ic/psi-true-deg=90, attitude/psi-rad=1.57). Для старта на ВПП
-// 24C в UUEE это неверно. Свойства ic/psi-true-deg/rad доступны для записи, а
-// действие runIC применяет их к состоянию симуляции. После этого:
-//   attitude/psi-rad = 4.4519 (истинный курс 255.07°), приборы показывают
-//   магнитный курс 243° (255.07° − склонение 12.07°).
+// условия курс 90° (ic/psi-true-deg=90, attitude/psi-rad=1.57). Для старта на
+// выбранной ВПП это неверно. Свойства ic/psi-true-deg/rad доступны для записи,
+// а действие runIC применяет их к состоянию симуляции. После этого
+// attitude/psi-rad — истинный курс ВПП, приборы показывают магнитный курс по
+// склонению WMM2025.
 const simFix = { done: false, busy: false, awaiting: false, scenario: null, lastTime: null };
+
+let airportPicker = null;      // выбор аэропорта/ВПП (инициализируется после загрузки мира)
+let activeStart = null;        // текущая точка старта
+let selectingStart = false;    // идёт переключение аэропорта (не трогаем syncSimStart)
 
 const angDiff = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
 
@@ -58,16 +63,33 @@ async function setSimProp(name, value) {
   if (!r || !r.ok) throw new Error("props/set failed: " + name);
 }
 
+function currentStart() { return scene.start || scene.world.start; }
+
 async function applySimStart() {
   if (simFix.busy || !scene.worldReady) return;
   simFix.busy = true;
   simFix.done = false;
   scene.headingReady = false;
-  const stt = scene.world.start;
+  const stt = currentStart();
   try {
     const rad = stt.heading_true_deg * Math.PI / 180;
     await setSimProp("ic/psi-true-deg", stt.heading_true_deg);
     await setSimProp("ic/psi-true-rad", rad);
+    // На земле (сценарий runway) синхронизируем и координаты JSBSim с выбранным
+    // аэропортом. В полёте (cruise/climb) lat/lon IC не трогаем: exe уже настроил
+    // триммер и скорость, а смена IC lat/lon сбивает балансировку крейсерского режима.
+    if ((simFix.scenario || "runway") === "runway") {
+      const lat = Number(stt.lat), lon = Number(stt.lon);
+      const latRad = lat * Math.PI / 180;
+      const e2 = 0.00669437999014;
+      const gcRad = Math.atan((1 - e2) * Math.tan(latRad));
+      await setSimProp("ic/lat-geod-deg", lat);
+      await setSimProp("ic/lat-geod-rad", latRad);
+      await setSimProp("ic/lat-gc-deg", gcRad * 180 / Math.PI);
+      await setSimProp("ic/lat-gc-rad", gcRad);
+      await setSimProp("ic/long-gc-deg", lon);
+      await setSimProp("ic/long-gc-rad", lon * Math.PI / 180);
+    }
     await api("/api/control", { action: "runIC" });
     simFix.awaiting = true;
   } catch (e) {
@@ -87,10 +109,12 @@ function syncSimStart(s) {
   const rewound = simFix.lastTime != null && time + 0.05 < simFix.lastTime;
   simFix.scenario = scenario;
   simFix.lastTime = time;
+  if (selectingStart) return;                    // идёт переключение аэропорта (selectStart)
+  const startHdg = currentStart().heading_true_deg;
   if (simFix.awaiting) {
     if (changed || rewound) {
       simFix.awaiting = false;          // сценарий сменился, пока ждали — применим заново
-    } else if (angDiff(Number(t.hdg || 0), scene.world.start.heading_true_deg) < 1.0) {
+    } else if (angDiff(Number(t.hdg || 0), startHdg) < 1.0) {
       simFix.awaiting = false;
       simFix.done = true;
       scene.headingReady = true;
@@ -105,6 +129,38 @@ function syncSimStart(s) {
     scene.headingReady = false;
     applySimStart();
   }
+}
+
+function ensureAirportPicker() {
+  if (airportPicker || !scene.worldReady || !scene.start) return;
+  activeStart = Object.assign({}, scene.start);
+  airportPicker = new AirportPicker(scene.world, {
+    input: $("airport-search"),
+    suggest: $("airport-suggest"),
+    runway: $("runway-select"),
+    info: $("airport-info"),
+    preferred: { icao: scene.start.icao, runway: scene.start.runway },
+    getNear: () => ({ lat: scene.airLat, lon: scene.airLon }),
+    onSelect: (start) => selectStart(start),
+  });
+  airportPicker.init(activeStart);
+}
+
+// Пользователь выбрал аэропорт/торец ВПП: переставляем 3D-мир и перезапускаем
+// текущий сценарий на сервере, затем применяем курс и координаты выбранной точки.
+async function selectStart(start) {
+  activeStart = Object.assign({}, start);
+  while (simFix.busy) await new Promise((r) => setTimeout(r, 10));
+  selectingStart = true;
+  scene.setStart(start);
+  simFix.awaiting = false;
+  simFix.done = false;
+  st.displayHdgTrue = start.heading_true_deg;
+  try {
+    await api("/api/control", { scenario: st.scenario || "runway" });
+  } catch (e) { /* всё равно пробуем применить старт */ }
+  selectingStart = false;
+  await applySimStart();
 }
 
 // ---------------------------------------------------------------- телеметрия
@@ -196,9 +252,10 @@ function renderTel() {
 }
 
 function applyState(s) {
+  ensureAirportPicker();
   syncSimStart(s);
   st.magVarDeg = scene.magVarDeg || 0;
-  st.displayHdgTrue = (scene.worldReady && !scene.headingReady) ? scene.world.start.heading_true_deg : null;
+  st.displayHdgTrue = (scene.worldReady && !scene.headingReady) ? currentStart().heading_true_deg : null;
   pushSnapshot(s.tel || {}, s.timeScale || 1, s.paused, performance.now());
   st.tel = s.tel || {};
   st.controls = s.controls || st.controls;
@@ -383,6 +440,7 @@ window.addEventListener("keydown", (e) => {
   if (st.tab !== "flight") return;
   const tag = (e.target && e.target.tagName) || "";
   if (tag === "SELECT" || tag === "TEXTAREA") return;
+  if (tag === "INPUT" && (e.target.type || "").toLowerCase() !== "range") return;
   const act = KEY_ACTION[e.code];
   if (!act) return;
   e.preventDefault();
@@ -409,6 +467,9 @@ window.addEventListener("keydown", (e) => {
 
 window.addEventListener("keyup", (e) => {
   if (st.tab !== "flight") return;
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "SELECT" || tag === "TEXTAREA") return;
+  if (tag === "INPUT" && (e.target.type || "").toLowerCase() !== "range") return;
   const act = KEY_ACTION[e.code];
   if (act === "pitch+") post({ pitch: 0 });
   else if (act === "pitch-") post({ pitch: 0 });
@@ -761,7 +822,7 @@ function frame() {
     st.rendered = tel;                 // последний отрисованный кадр (для диагностики/тестов)
     scene.update(tel);
     st.magVarDeg = scene.magVarDeg || 0;
-    st.displayHdgTrue = (scene.worldReady && !scene.headingReady) ? scene.world.start.heading_true_deg : null;
+    st.displayHdgTrue = (scene.worldReady && !scene.headingReady) ? currentStart().heading_true_deg : null;
     const tnow = performance.now();    // PFD — ваш SVG Boeing 737-800, ~30 раз/с
     if (tnow - lastInstrAt >= 32) { lastInstrAt = tnow; instr.renderPfd(tel, st); }
     scene.render();

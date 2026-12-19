@@ -313,6 +313,7 @@ export class Scene3D {
     this.world = new World("world/");
     this.worldReady = false;
     this.worldError = null;
+    this.start = null;              // активная точка старта (аэропорт/торец ВПП)
     this.origin = { x: 0, y: 0, z: 0 };
     this.basis = { ex: 1, ey: 0, ez: 0, nx: 0, ny: 0, nz: -1, ux: 0, uy: 1, uz: 0 };
     this.airLat = 55.9780222;
@@ -389,6 +390,7 @@ export class Scene3D {
       this.wmmDate = new Date();                                   // дата для WMM2025
       this.wmmDecimalYear = decimalYearFromDate(this.wmmDate);
       this._wmmAt = 0;
+      this.start = Object.assign({}, this.world.start);            // старт по умолчанию из meta.json
       this.worldReady = true;
       this.placeholder.visible = false;
       this.placeholder.geometry.dispose();
@@ -402,7 +404,7 @@ export class Scene3D {
   }
 
   resetPosition() {
-    const st = this.world.start;
+    const st = this.start || this.world.start;
     this.airLat = st.lat;
     this.airLon = st.lon;
     this.airHdg = st.heading_true_deg;
@@ -411,6 +413,22 @@ export class Scene3D {
     ecefFromGeo(this.airLat, this.airLon, this.airElev, this.origin);
     enuBasis(this.airLat, this.airLon, this.basis);
     this._updateDeclination();
+  }
+
+  // Переход на другую точку старта (выбранный аэропорт и торец ВПП).
+  setStart(s) {
+    this.start = Object.assign({}, this.start || this.world.start, s);
+    this.headingReady = false;
+    this.lastSimTime = null;
+    this.lastDynRefresh = 0;
+    this.lastDynLat = 1e9; this.lastDynLon = 1e9;
+    this.resetPosition();
+    this._placeCameraImmediate();
+    // старые ВПП и подписи убираем сразу; чанки рельефа обновятся в ближайшем render()
+    for (const obj of this.runwayMeshes.values()) this._disposeRunway(obj);
+    this.runwayMeshes.clear();
+    for (const sp of this.labelSprites.values()) this._disposeLabelSprite(sp);
+    this.labelSprites.clear();
   }
 
   // Магнитное склонение по WMM2025 для текущей позиции, высоты и даты.
@@ -479,7 +497,8 @@ export class Scene3D {
     // JSBSim attitude/psi — истинный курс; после синхронизации (app.js) берём его напрямую.
     // Пока синхронизация не завершена (старт страницы / сброс сценария), держим курс ВПП 24C.
     const rawHdg = ((hdgSim % 360) + 360) % 360;
-    const trueHdg = this.headingReady ? rawHdg : this.world.start.heading_true_deg;
+    const fallbackHdg = (this.start || this.world.start).heading_true_deg;
+    const trueHdg = this.headingReady ? rawHdg : fallbackHdg;
     this.airHdg = trueHdg;
 
     const v = gsKt * 0.514444;

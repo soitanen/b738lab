@@ -36,6 +36,18 @@
       </div>
 
       <aside class="panel side">
+        <div class="sec-title">СТАРТ · АЭРОПОРТ И ВПП</div>
+        <div class="airport-box">
+          <label class="ac-label" for="airport-search">Аэропорт</label>
+          <div class="ac-box">
+            <input id="airport-search" type="text" placeholder="ICAO или название (UUEE, Heathrow…)" autocomplete="off" spellcheck="false" aria-label="Поиск аэропорта">
+            <div id="airport-suggest" class="ac-suggest hidden"></div>
+          </div>
+          <label class="ac-label" for="runway-select">ВПП (торец для взлёта)</label>
+          <select id="runway-select"></select>
+          <div id="airport-info" class="airport-info dim"></div>
+        </div>
+        <div class="hr"></div>
         <div class="sec-title">ДВИГАТЕЛИ · CFM56</div>
         <div class="engines">
           <div class="engine">
