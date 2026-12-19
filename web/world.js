@@ -153,7 +153,6 @@ export class World {
     this.tilePending = new Map();     // key -> Promise
     this.mapCanvasCache = new Map();
     this.start = null;
-    this.simHeadingOffset = 0;
     this.stats = {};
   }
 
@@ -191,7 +190,6 @@ export class World {
     }
 
     this.start = this.meta.start;
-    this.simHeadingOffset = this.start.heading_true_deg - 90;
     this.stats = { airports: this.airports.length, runways: this.runways.length };
   }
 

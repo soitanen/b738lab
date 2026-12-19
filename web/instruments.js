@@ -14,6 +14,7 @@
 //    путевая скорость), FMA пустая, директоры/FPV выключены.
 
 const num = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d; };
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const OBJ_IDS = ["pfd", "nd", "prieng", "seceng", "sys"];
@@ -70,7 +71,13 @@ export class Instruments {
   packet(t, st = {}) {
     const ias = num(t.ias), tas = num(t.tas), gs = num(t.gs);
     const alt = num(t.alt), agl = Math.max(0, num(t.agl));
-    const hdg = ((num(t.hdg) % 360) + 360) % 360;
+    // В телеметрии hdg — истинный курс (JSBSim attitude/psi). Приборы показывают
+    // магнитный курс: вычитаем восточное магнитное склонение (для UUEE +12.07°,
+    // поэтому ВПП 24C: истинный 255.07° → магнитный 243°). Пока app.js не
+    // синхронизировал курс в JSBSim, показываем стартовый курс ВПП.
+    const trueHdg = st.displayHdgTrue != null ? num(st.displayHdgTrue) : num(t.hdg);
+    const magVar = num(st.magVarDeg);
+    const hdg = ((trueHdg - magVar) % 360 + 360) % 360;
     const pitch = num(t.pitch), roll = num(t.roll);
     const vsFpm = num(t.vs) * 60;
     const wow = t.wow ? 1 : 0;

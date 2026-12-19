@@ -21,6 +21,8 @@
     "lon": 37.4418861,
     "elevation_m": 192.0,
     "heading_true_deg": 255.0744,
+    "magnetic_heading_deg": 243.0,
+    "mag_var_deg": 12.0744,
     "runway_width_m": 60.0,
     "runway_length_m": 3540.8,
     "runway_ident_opposite": "06C"

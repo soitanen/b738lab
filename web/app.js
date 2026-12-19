@@ -14,6 +14,8 @@ const st = {
   timeScale: 1,
   tab: "flight",
   dragging: { throttle: false, pitch: false, roll: false, yaw: false, ts: false },
+  magVarDeg: 0,          // магнитное склонение, град. (из world/meta.json, UUEE ≈ +12.07°)
+  displayHdgTrue: null,  // стартовый истинный курс, пока курс в JSBSim не синхронизирован
 };
 
 const FLAP_DEG = [0, 1, 2, 5, 10, 15, 25, 30, 40];
@@ -39,6 +41,71 @@ const instr = new Instruments();
 instr.init();
 const scene = new Scene3D($("view3d"));
 const chart = new Chart($("qtg-chart"));
+
+// ------------------------------------------------ реальный курс самолёта в JSBSim
+// Сервер b738lab-web при старте/сбросе любого сценария зашивает в начальные
+// условия курс 90° (ic/psi-true-deg=90, attitude/psi-rad=1.57). Для старта на ВПП
+// 24C в UUEE это неверно. Свойства ic/psi-true-deg/rad доступны для записи, а
+// действие runIC применяет их к состоянию симуляции. После этого:
+//   attitude/psi-rad = 4.4519 (истинный курс 255.07°), приборы показывают
+//   магнитный курс 243° (255.07° − склонение 12.07°).
+const simFix = { done: false, busy: false, awaiting: false, scenario: null, lastTime: null };
+
+const angDiff = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
+
+async function setSimProp(name, value) {
+  const r = await api("/api/props/set", { name, value: String(value) });
+  if (!r || !r.ok) throw new Error("props/set failed: " + name);
+}
+
+async function applySimStart() {
+  if (simFix.busy || !scene.worldReady) return;
+  simFix.busy = true;
+  simFix.done = false;
+  scene.headingReady = false;
+  const stt = scene.world.start;
+  try {
+    const rad = stt.heading_true_deg * Math.PI / 180;
+    await setSimProp("ic/psi-true-deg", stt.heading_true_deg);
+    await setSimProp("ic/psi-true-rad", rad);
+    await api("/api/control", { action: "runIC" });
+    simFix.awaiting = true;
+  } catch (e) {
+    // сервер недоступен/ошибка — повторим на следующем опросе (done остался false)
+  } finally {
+    simFix.busy = false;
+  }
+}
+
+// Вызывается на каждом опросе /api/state до добавления снимка в буфер сглаживания.
+function syncSimStart(s) {
+  if (!scene.worldReady) return;
+  const t = s.tel || {};
+  const time = Number(t.time || 0);
+  const scenario = s.scenario || "";
+  const changed = simFix.scenario !== null && simFix.scenario !== scenario;
+  const rewound = simFix.lastTime != null && time + 0.05 < simFix.lastTime;
+  simFix.scenario = scenario;
+  simFix.lastTime = time;
+  if (simFix.awaiting) {
+    if (changed || rewound) {
+      simFix.awaiting = false;          // сценарий сменился, пока ждали — применим заново
+    } else if (angDiff(Number(t.hdg || 0), scene.world.start.heading_true_deg) < 1.0) {
+      simFix.awaiting = false;
+      simFix.done = true;
+      scene.headingReady = true;
+      resetSmoothing();                 // без плавного доворота 90°→255° в буфере
+      return;
+    } else {
+      return;                           // ждём, пока runIC отразится в телеметрии
+    }
+  }
+  if (simFix.busy) return;
+  if (!simFix.done || changed || rewound) {
+    scene.headingReady = false;
+    applySimStart();
+  }
+}
 
 // ---------------------------------------------------------------- телеметрия
 
@@ -129,6 +196,9 @@ function renderTel() {
 }
 
 function applyState(s) {
+  syncSimStart(s);
+  st.magVarDeg = scene.magVarDeg || 0;
+  st.displayHdgTrue = (scene.worldReady && !scene.headingReady) ? scene.world.start.heading_true_deg : null;
   pushSnapshot(s.tel || {}, s.timeScale || 1, s.paused, performance.now());
   st.tel = s.tel || {};
   st.controls = s.controls || st.controls;
@@ -137,7 +207,15 @@ function applyState(s) {
   st.status = s.status || "";
   st.timeScale = s.timeScale || 1;
 
-  $("status").textContent = st.status + (s.error ? " — " + s.error : "");
+  // runIC (синхронизация курса) ставит на сервере статус «RunIC выполнен» —
+  // показываем привычное описание сценария.
+  const scnStatus = {
+    runway: "ВПП — готов к взлёту",
+    cruise: "Горизонт 10 000 ft / 250 kt — триммер",
+    climb: "Набор 5 000 ft / 250 kt — триммер",
+  };
+  const shownStatus = (/^RunIC/.test(st.status) && scnStatus[st.scenario]) ? scnStatus[st.scenario] : st.status;
+  $("status").textContent = shownStatus + (s.error ? " — " + s.error : "");
   const ver = $("ver");
   if (ver) {
     if (s.version) {

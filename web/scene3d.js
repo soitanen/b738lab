@@ -318,6 +318,10 @@ export class Scene3D {
     this.airHeight = 0;
     this.airHdg = 255.07;
     this.lastSimTime = null;
+    // app.js выставляет true, когда курс/psi в JSBSim синхронизирован с реальным стартом
+    // (ic/psi-true-deg + runIC); до этого показываем стартовый курс ВПП 24C.
+    this.headingReady = false;
+    this.magVarDeg = 12.0744;
 
     this.chunks = new Map();
     this.runwayMeshes = new Map();
@@ -371,6 +375,7 @@ export class Scene3D {
     try {
       await this.world.load((step) => { this.loadingStep = step; });
       this.N = Math.max(1, Math.round(this.world.cellsPerDeg || DEFAULT_N));
+      this.magVarDeg = Number(this.world.start.mag_var_deg) || 0;   // восточное склонение, град.
       this.worldReady = true;
       this.placeholder.visible = false;
       this.placeholder.geometry.dispose();
@@ -444,7 +449,10 @@ export class Scene3D {
     if (this.lastSimTime == null) this.resetPosition();
     this.lastSimTime = simT;
 
-    const trueHdg = ((hdgSim + this.world.simHeadingOffset) % 360 + 360) % 360;
+    // JSBSim attitude/psi — истинный курс; после синхронизации (app.js) берём его напрямую.
+    // Пока синхронизация не завершена (старт страницы / сброс сценария), держим курс ВПП 24C.
+    const rawHdg = ((hdgSim % 360) + 360) % 360;
+    const trueHdg = this.headingReady ? rawHdg : this.world.start.heading_true_deg;
     this.airHdg = trueHdg;
 
     const v = gsKt * 0.514444;
