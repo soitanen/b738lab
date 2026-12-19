@@ -1,0 +1,4 @@
+# сырые геоданные для tools/build_world.py (скачиваются отдельно)
+tools/raw/
+tools/__pycache__/
+*.pyc

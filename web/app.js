@@ -683,4 +683,4 @@ poll();
 requestAnimationFrame(frame);
 
 // для отладки из консоли браузера
-window.__b738 = { st, qtg, props, api, instr };
+window.__b738 = { st, qtg, props, api, instr, scene, chart };

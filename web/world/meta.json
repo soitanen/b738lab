@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "attribution": "Terrain: NOAA ETOPO5 (public domain); map: NGA VMAP0 via GIS-Lab; runways: rwy.dat; airports: Airports.txt",
+  "dem": {
+    "file": "dem.bin.gz",
+    "encoding": "gzip uint8 row-major north->south, lon -180..180",
+    "width": 4320,
+    "height": 2160,
+    "lon0": -180.0,
+    "lat0": -90.0,
+    "cell_deg": 0.08333333333333333,
+    "step_m": 30
+  },
+  "airports": "airports.json.gz",
+  "runways": "runways.json.gz",
+  "start": {
+    "icao": "UUEE",
+    "name": "SHEREMETYEVO",
+    "runway": "24C",
+    "lat": 55.9780222,
+    "lon": 37.4418861,
+    "elevation_m": 192.0,
+    "heading_true_deg": 255.0744,
+    "runway_width_m": 60.0,
+    "runway_length_m": 3540.8,
+    "runway_ident_opposite": "06C"
+  },
+  "vmap0": {
+    "dir": "vmap0/",
+    "tile_deg": 10,
+    "lon0": -180.0,
+    "lat0": -90.0,
+    "cols": 36,
+    "rows": 18,
+    "scale": 1000,
+    "margin": 0.05,
+    "files": 648,
+    "layers": {
+      "ocean": {
+        "id": 1,
+        "kind": "poly"
+      },
+      "cropland": {
+        "id": 2,
+        "kind": "poly"
+      },
+      "grassland": {
+        "id": 3,
+        "kind": "poly"
+      },
+      "tree": {
+        "id": 4,
+        "kind": "poly"
+      },
+      "tundra": {
+        "id": 5,
+        "kind": "poly"
+      },
+      "swamp": {
+        "id": 6,
+        "kind": "poly"
+      },
+      "ice": {
+        "id": 7,
+        "kind": "poly"
+      },
+      "water": {
+        "id": 8,
+        "kind": "poly"
+      },
+      "urban": {
+        "id": 9,
+        "kind": "poly"
+      },
+      "river": {
+        "id": 10,
+        "kind": "line"
+      },
+      "border": {
+        "id": 11,
+        "kind": "line"
+      },
+      "road": {
+        "id": 12,
+        "kind": "line"
+      }
+    }
+  }
+}
