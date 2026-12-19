@@ -1,5 +1,5 @@
 // Загрузка и декодирование реальных мировых данных для 3D-сцены:
-//   - DEM (ETOPO5, 5', uint8 * 30 м, gzip)
+//   - DEM (ETOPO 2022 v1 60", 1', тайлы 10x10 градусов 601x601 uint8 gzip)
 //   - аэропорты (Airports.txt -> airports.json.gz)
 //   - ВПП (rwy.dat -> runways.json.gz)
 //   - VMAP0 (векторные тайлы 10x10 градусов, gzip)
@@ -143,8 +143,19 @@ export class World {
   constructor(baseUrl = "world/") {
     this.baseUrl = baseUrl;
     this.meta = null;
-    this.dem = null;         // Uint8Array 1080x2160, north->south, lon -180..180
-    this.demW = 0; this.demH = 0;
+    // DEM-тайлы 10x10 градусов, 601x601 uint8 (узлы 1', граничные отсчёты общие)
+    this.demTiles = new Map();       // key -> Uint8Array | null
+    this.demPending = new Map();     // key -> Promise
+    this.demTilesMax = 36;           // LRU: 36 * 601*601 ≈ 13 МБ
+    this.demTileDeg = 10;
+    this.demCols = 36;
+    this.demRows = 18;
+    this.demSamples = 601;
+    this.demCellsPerDeg = 60;
+    this.demStepM = 35;
+    this.demLon0 = -180;
+    this.demLat0 = -90;
+    this.cellsPerDeg = 60;
     this.airports = [];      // [icao, name, lat, lon, elev_m]
     this.runways = [];       // см. build_world.py
     this.airportGrid = new Map();
@@ -162,20 +173,23 @@ export class World {
     const metaRes = await fetch(this.baseUrl + "meta.json");
     if (!metaRes.ok) throw new Error("HTTP " + metaRes.status + ": world/meta.json");
     this.meta = await metaRes.json();
-    step("dem");
-    const [demAb, apAb, rwAb] = await Promise.all([
-      fetchGz(this.baseUrl + this.meta.dem.file),
+    const dm = this.meta.dem;
+    this.demTileDeg = dm.tile_deg;
+    this.demCols = dm.cols;
+    this.demRows = dm.rows;
+    this.demSamples = dm.samples_per_tile;
+    this.demCellsPerDeg = dm.cells_per_deg;
+    this.cellsPerDeg = dm.cells_per_deg;
+    this.demStepM = dm.step_m;
+    this.demLon0 = dm.lon0;
+    this.demLat0 = dm.lat0;
+    this.demTileBytes = dm.samples_per_tile * dm.samples_per_tile;
+
+    step("airports");
+    const [apAb, rwAb] = await Promise.all([
       fetchGz(this.baseUrl + this.meta.airports),
       fetchGz(this.baseUrl + this.meta.runways),
     ]);
-    this.dem = new Uint8Array(demAb);
-    this.demW = this.meta.dem.width;
-    this.demH = this.meta.dem.height;
-    this.cellsPerDeg = 1 / this.meta.dem.cell_deg;
-    this.demLon0 = this.meta.dem.lon0;
-    this.demLat0 = this.meta.dem.lat0;
-
-    step("airports");
     this.airports = JSON.parse(textDecoder.decode(apAb));
     for (let i = 0; i < this.airports.length; i++) {
       const a = this.airports[i];
@@ -200,24 +214,159 @@ export class World {
     arr.push(idx);
   }
 
-  // ------------------------------------------------------------------ DEM
+  // ------------------------------------------------------------------ DEM (тайлы)
 
-  // Сырой DEM (метры над уровнем моря), билинейно, без учёта аэродромов.
+  _demTileKey(ix, iy) { return ix + "_" + iy; }
+
+  _normLon(lon) {
+    let L = lon;
+    if (L < -180 || L >= 180) L = ((L + 180) % 360 + 360) % 360 - 180;
+    return L;
+  }
+
+  // Индексы DEM-тайла 10x10 градусов для точки.
+  demTileCoords(lat, lon) {
+    const L = this._normLon(lon);
+    const ix = Math.floor((L - this.demLon0) / this.demTileDeg);
+    const iy = Math.floor((clamp(lat, -90, 90) - this.demLat0) / this.demTileDeg);
+    return [clamp(ix, 0, this.demCols - 1), clamp(iy, 0, this.demRows - 1)];
+  }
+
+  demTileKeyAt(lat, lon) {
+    const [ix, iy] = this.demTileCoords(lat, lon);
+    return this._demTileKey(ix, iy);
+  }
+
+  isDemTileLoaded(ix, iy) {
+    if (ix < 0 || iy < 0 || ix >= this.demCols || iy >= this.demRows) return false;
+    return !!this.demTiles.get(this._demTileKey(ix, iy));
+  }
+
+  isDemLoaded(lat, lon) {
+    const [ix, iy] = this.demTileCoords(lat, lon);
+    return this.isDemTileLoaded(ix, iy);
+  }
+
+  requestDemTileFor(lat, lon) {
+    const [ix, iy] = this.demTileCoords(lat, lon);
+    this.loadDemTile(ix, iy);
+  }
+
+  loadDemTile(ix, iy) {
+    if (ix < 0 || iy < 0 || ix >= this.demCols || iy >= this.demRows) return Promise.resolve(null);
+    const key = this._demTileKey(ix, iy);
+    if (this.demTiles.has(key)) return Promise.resolve(this.demTiles.get(key));
+    let p = this.demPending.get(key);
+    if (p) return p;
+    const file = this.meta.dem.dir + "d_" + String(ix).padStart(2, "0") + "_" +
+      String(iy).padStart(2, "0") + ".bin.gz";
+    p = (async () => {
+      let tile = null;
+      try {
+        const ab = await fetchGz(this.baseUrl + file, true);
+        if (ab && ab.byteLength === this.demTileBytes) tile = new Uint8Array(ab);
+        else if (ab) console.warn("DEM tile bad size", file, ab.byteLength, "expected", this.demTileBytes);
+      } catch (e) {
+        console.warn("DEM tile load failed", file, e);
+      }
+      this.demPending.delete(key);
+      this.demTiles.set(key, tile);
+      // LRU-очистка (Map хранит порядок вставки)
+      while (this.demTiles.size > this.demTilesMax) {
+        const oldest = this.demTiles.keys().next().value;
+        if (oldest === key) break;
+        this.demTiles.delete(oldest);
+      }
+      return tile;
+    })();
+    this.demPending.set(key, p);
+    return p;
+  }
+
+  async ensureDemForPoint(lat, lon) {
+    const [ix, iy] = this.demTileCoords(lat, lon);
+    return this.loadDemTile(ix, iy);
+  }
+
+  // Фоновая предзагрузка 8 соседних тайлов (через антимеридиан тоже), чтобы
+  // пересечение границы 10-градусного тайла было без задержки.
+  preloadDemNeighbors(lat, lon) {
+    const [ix, iy] = this.demTileCoords(lat, lon);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const jy = iy + dy;
+        if (jy < 0 || jy >= this.demRows) continue;
+        const jx = ((ix + dx) % this.demCols + this.demCols) % this.demCols;
+        this.loadDemTile(jx, jy);
+      }
+    }
+  }
+
+  // Все DEM-тайлы, пересекающие прямоугольник, загружены? Иначе запускает загрузку.
+  demTilesReadyForBox(minLon, minLat, maxLon, maxLat) {
+    const iy0 = clamp(Math.floor((minLat - this.demLat0) / this.demTileDeg), 0, this.demRows - 1);
+    const iy1 = clamp(Math.floor((maxLat - this.demLat0) / this.demTileDeg), 0, this.demRows - 1);
+    const ix0 = Math.floor((minLon - this.demLon0) / this.demTileDeg);
+    const ix1 = Math.floor((maxLon - this.demLon0) / this.demTileDeg);
+    let ready = true;
+    for (let ix = ix0; ix <= ix1; ix++) {
+      const wx = ((ix % this.demCols) + this.demCols) % this.demCols;
+      for (let iy = iy0; iy <= iy1; iy++) {
+        if (!this.isDemTileLoaded(wx, iy)) {
+          this.loadDemTile(wx, iy);
+          ready = false;
+        }
+      }
+    }
+    return ready;
+  }
+
+  _demTileSync(ix, iy) {
+    const key = this._demTileKey(ix, iy);
+    let tile = this.demTiles.get(key);
+    if (tile) {
+      // обновить позицию в LRU
+      this.demTiles.delete(key);
+      this.demTiles.set(key, tile);
+      return tile;
+    }
+    if (!this.demPending.has(key)) this.loadDemTile(ix, iy);
+    return null;
+  }
+
+  // Сырой DEM (метры над уровнем моря), билинейно по узлам 1'.
+  // Тайл содержит 601x601 узлов [lon0..lon0+10] x [lat0..lat0+10] включительно,
+  // поэтому выборка внутри тайла использует и граничные строки/столбцы.
+  // Если тайл ещё не загружен — запускает загрузку и возвращает 0
+  // (сцена не создаёт чанки/ВПП, пока тайл не готов).
   rawElevation(lat, lon) {
-    const W = this.demW, H = this.demH;
-    const S = this.cellsPerDeg || 6;
-    if (lon < -180 || lon >= 180) lon = wrapLon(lon);
-    // ETOPO5: строка i соответствует широте 90 - i/12, столбец c (после сдвига на 180°) — долготе -180 + c/12
-    let gx = (lon - this.demLon0) * S;
-    let gy = (90 - lat) * S;
-    if (gx < 0) gx = 0; else if (gx > W - 1.0001) gx = W - 1.0001;
-    if (gy < 0) gy = 0; else if (gy > H - 1.0001) gy = H - 1.0001;
-    const x0 = Math.floor(gx), y0 = Math.floor(gy);
-    const fx = gx - x0, fy = gy - y0;
-    const d = this.dem, i = y0 * W + x0;
-    const v00 = d[i], v10 = d[i + 1], v01 = d[i + W], v11 = d[i + W + 1];
-    const v = (v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy;
-    return v * this.meta.dem.step_m;
+    const L = this._normLon(lon);
+    const [ix, iy] = this.demTileCoords(lat, L);
+    const tile = this._demTileSync(ix, iy);
+    if (!tile) return 0;
+    const N = this.demSamples - 1;              // 600
+    const S = this.demCellsPerDeg;              // 60
+    const lon0 = this.demLon0 + ix * this.demTileDeg;
+    const latN = this.demLat0 + (iy + 1) * this.demTileDeg;
+    let fx = (L - lon0) * S;
+    let fy = (latN - lat) * S;
+    if (!(fx > 0)) fx = 0; else if (fx > N) fx = N;
+    if (!(fy > 0)) fy = 0; else if (fy > N) fy = N;
+    let c0, c1, tx;
+    if (fx <= 0) { c0 = c1 = 0; tx = 0; }
+    else if (fx >= N) { c0 = c1 = N; tx = 0; }
+    else { c0 = Math.floor(fx); tx = fx - c0; c1 = c0 + 1; }
+    let r0, r1, ty;
+    if (fy <= 0) { r0 = r1 = 0; ty = 0; }
+    else if (fy >= N) { r0 = r1 = N; ty = 0; }
+    else { r0 = Math.floor(fy); ty = fy - r0; r1 = r0 + 1; }
+    const W = this.demSamples;
+    const i00 = r0 * W + c0, i10 = r0 * W + c1;
+    const i01 = r1 * W + c0, i11 = r1 * W + c1;
+    const v00 = tile[i00], v10 = tile[i10], v01 = tile[i01], v11 = tile[i11];
+    const v = (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
+    return v * this.demStepM;
   }
 
   // Эффективная высота: DEM + сглаженное «выравнивание» площадки вокруг аэропортов

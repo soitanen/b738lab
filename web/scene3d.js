@@ -1,6 +1,6 @@
 // 3D-вид на three.js (r160, локальная копия в vendor/): самолёт 737-800
 // из примитивов и реальный мир вокруг:
-//   - рельеф по DEM (ETOPO5, 5'), сетка участков 1x1 градус;
+//   - рельеф по DEM (ETOPO 2022 v1, 1', тайлы 10x10 градусов), сетка участков 1x1 градус;
 //   - карта VMAP0 (тайлы 10x10 градусов) как текстура рельефа;
 //   - ВПП из rwy.dat, подписи аэропортов из Airports.txt;
 //   - старт на ВПП 24C аэропорта Шереметьево (UUEE);
@@ -214,19 +214,37 @@ function makeRunwayTexture(r) {
   return cv;
 }
 
+const RWY_SEG = 24;   // сегментов вдоль ВПП: полоса повторяет кривизну Земли
+
 function makeRunwayGeometry(widthM, lengthM) {
-  // Локальные координаты: x — поперёк, z — вдоль; end2 на -z (v=1), end1 на +z (v=0)
-  const w = widthM / 2, l = lengthM / 2;
-  const pos = new Float32Array([
-    -w, 0, l,   w, 0, l,   -w, 0, -l,   w, 0, -l,
-  ]);
-  const uv = new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]);
-  const idx = [0, 1, 3, 0, 3, 2];
+  // Геометрия — лента вдоль ВПП (2 x (RWY_SEG+1) вершин). Позиции считаются
+  // каждый кадр в локальных координатах сцены по геодезической дуге
+  // (см. _updateDynamicPositions), поэтому полоса не «проваливается» под
+  // изогнутый рельеф на длинных ВПП.
+  // i = 0..RWY_SEG: end1 (v=0) -> end2 (v=1); c=0 левый край (u=0), c=1 правый (u=1).
+  const count = 2 * (RWY_SEG + 1);
+  const pos = new Float32Array(count * 3);
+  const uv = new Float32Array(count * 2);
+  const normals = new Float32Array(count * 3);
+  for (let i = 0; i <= RWY_SEG; i++) {
+    const v = i / RWY_SEG;
+    for (let c = 0; c < 2; c++) {
+      const k = i * 2 + c;
+      uv[k * 2] = c;
+      uv[k * 2 + 1] = v;
+      normals[k * 3 + 1] = 1;
+    }
+  }
+  const idx = [];
+  for (let i = 0; i < RWY_SEG; i++) {
+    const a = i * 2, b = a + 1, d = (i + 1) * 2, c = d + 1;
+    idx.push(a, b, c, a, c, d);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
   g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   g.setIndex(idx);
-  g.computeVertexNormals();
   return g;
 }
 
@@ -334,6 +352,7 @@ export class Scene3D {
     this.wmmDecimalYear = decimalYearFromDate(this.wmmDate);
     this._wmmAt = 0;
     this._wmmLat = NaN; this._wmmLon = NaN; this._wmmAltM = 0;
+    this._demTileKey = null;
 
     this.chunks = new Map();
     this.runwayMeshes = new Map();
@@ -391,6 +410,8 @@ export class Scene3D {
       this.wmmDecimalYear = decimalYearFromDate(this.wmmDate);
       this._wmmAt = 0;
       this.start = Object.assign({}, this.world.start);            // старт по умолчанию из meta.json
+      // DEM-тайл стартовой точки (1', 10° тайлы) грузим до включения мира
+      await this.world.ensureDemForPoint(this.start.lat, this.start.lon);
       this.worldReady = true;
       this.placeholder.visible = false;
       this.placeholder.geometry.dispose();
@@ -412,6 +433,8 @@ export class Scene3D {
     this.airHeight = 0;
     ecefFromGeo(this.airLat, this.airLon, this.airElev, this.origin);
     enuBasis(this.airLat, this.airLon, this.basis);
+    this._demTileKey = this.world.demTileKeyAt(this.airLat, this.airLon);
+    this.world.preloadDemNeighbors(this.airLat, this.airLon);
     this._updateDeclination();
   }
 
@@ -516,7 +539,19 @@ export class Scene3D {
       this.airLat = clamp(this.airLat, -89.5, 89.5);
     }
 
-    this.airElev = this.world.effectiveElevation(this.airLat, this.airLon);
+    // DEM-тайл под самолётом: при пересечении границы 10-градусного тайла он
+    // обычно уже предзагружен соседним; если ещё нет — держим прежнюю высоту
+    // земли, пока тайл не догрузится (без прыжка самолёта по высоте).
+    if (this.world.isDemLoaded(this.airLat, this.airLon)) {
+      this.airElev = this.world.effectiveElevation(this.airLat, this.airLon);
+    } else {
+      this.world.requestDemTileFor(this.airLat, this.airLon);
+    }
+    const demKey = this.world.demTileKeyAt(this.airLat, this.airLon);
+    if (demKey !== this._demTileKey) {
+      this._demTileKey = demKey;
+      this.world.preloadDemNeighbors(this.airLat, this.airLon);
+    }
     this.airHeight = Math.max(0, aglFt * 0.3048 - GEAR_REF_M);
 
     // WMM2025: пересчитываем склонение при перемещении > 5 км, изменении высоты > 300 м
@@ -550,33 +585,41 @@ export class Scene3D {
     const heights = new Float64Array(count);
     const normals = new Float32Array(count * 3);
     const uvs = new Float32Array(count * 2);
-    const lats = new Float64Array(count), lons = new Float64Array(count);
+    const lats = new Float64Array(side), lons = new Float64Array(side);
+    for (let c = 0; c < side; c++) lons[c] = ix + c / N;
+    for (let r = 0; r < side; r++) lats[r] = iy + r / N;
     const e = { x: 0, y: 0, z: 0 };
     for (let r = 0; r < side; r++) {
-      const lat = iy + r / N;
+      const lat = lats[r];
       for (let c = 0; c < side; c++) {
-        const lon = ix + c / N;
+        const lon = lons[c];
         const k = r * side + c;
         const h = world.effectiveElevation(lat, lon);
-        heights[k] = h; lats[k] = lat; lons[k] = lon;
+        heights[k] = h;
         ecefFromGeo(lat, lon, h, e);
         vertsEcef[k * 3] = e.x; vertsEcef[k * 3 + 1] = e.y; vertsEcef[k * 3 + 2] = e.z;
         uvs[k * 2] = c / N; uvs[k * 2 + 1] = r / N;
       }
     }
-    // нормали по градиенту высот (локально: x восток, y вверх, z юг)
+    // Нормали по градиенту высот (локально: x восток, y вверх, z юг).
+    // Внутри чанка — по соседним вершинам, на краю — по глобальной выборке
+    // (соседний чанк/DEM-тайл уже загружен, см. _updateTerrain). Благодаря
+    // этому освещение непрерывно через границы чанков и тайлов.
+    const dDeg = 1 / N;
+    const mPerLat = dDeg * DEG * EARTH_R;          // ~1853 м для 1'
     for (let r = 0; r < side; r++) {
-      const rS = Math.max(0, r - 1), rN = Math.min(N, r + 1);
+      const lat = lats[r];
+      const mPerLon = mPerLat * Math.max(0.05, Math.cos(lat * DEG));
       for (let c = 0; c < side; c++) {
-        const cW = Math.max(0, c - 1), cE = Math.min(N, c + 1);
         const k = r * side + c;
-        const lat = lats[k], lon = lons[k];
-        const kw = r * side + cW, ke = r * side + cE;
-        const ks = rS * side + c, kn = rN * side + c;
-        const dE = haversineM(lat, lons[kw], lat, lons[ke]);
-        const dN = haversineM(lats[ks], lon, lats[kn], lon);
-        const dhde = dE > 1 ? (heights[ke] - heights[kw]) / dE : 0;
-        const dhdn = dN > 1 ? (heights[kn] - heights[ks]) / dN : 0;
+        const hW = c > 0 ? heights[k - 1] : world.effectiveElevation(lat, lons[c] - dDeg);
+        const hE = c < N ? heights[k + 1] : world.effectiveElevation(lat, lons[c] + dDeg);
+        const dE = (c > 0 && c < N) ? 2 * mPerLon : mPerLon;
+        const hS = r > 0 ? heights[k - side] : world.effectiveElevation(lats[r] - dDeg, lons[c]);
+        const hN = r < N ? heights[k + side] : world.effectiveElevation(lats[r] + dDeg, lons[c]);
+        const dN = (r > 0 && r < N) ? 2 * mPerLat : mPerLat;
+        const dhde = (hE - hW) / Math.max(dE, 1);
+        const dhdn = (hN - hS) / Math.max(dN, 1);
         let nx = -dhde, ny = 1, nz = dhdn;
         const il = 1 / Math.hypot(nx, ny, nz);
         normals[k * 3] = nx * il; normals[k * 3 + 1] = ny * il; normals[k * 3 + 2] = nz * il;
@@ -693,6 +736,7 @@ export class Scene3D {
     const iy0 = Math.max(-90, Math.floor(lat - dLat)), iy1 = Math.min(89, Math.floor(lat + dLat));
     const ix0 = Math.floor(lon - dLon), ix1 = Math.floor(lon + dLon);
     const desired = new Set();
+    let built = 0;                      // ограничиваем создание новых чанков за кадр
     for (let iy = iy0; iy <= iy1; iy++) {
       for (let ix = ix0; ix <= ix1; ix++) {
         const wx = ((ix + 180) % 360 + 360) % 360 - 180;
@@ -702,7 +746,18 @@ export class Scene3D {
         if (d > R + 90000) continue;
         desired.add(key);
         let ch = this.chunks.get(key);
-        if (!ch) ch = this._createChunk(wx, iy);
+        if (!ch) {
+          if (built >= 2) { desired.delete(key); continue; }
+          const step = 1 / (this.N || DEFAULT_N);
+          // ждём DEM-тайлы для высот вершин и для нормалей (1' за краями чанка);
+          // на стыке 10-градусных тайлов это автоматически грузит соседний тайл
+          if (!this.world.demTilesReadyForBox(wx - step, iy - step, wx + 1 + step, iy + 1 + step)) {
+            desired.delete(key);
+            continue;
+          }
+          ch = this._createChunk(wx, iy);
+          built++;
+        }
         this._updateChunkPositions(ch);
         this._updateChunkLod(ch);
       }
@@ -735,15 +790,33 @@ export class Scene3D {
     });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
-    mesh.matrixAutoUpdate = true;
+    mesh.matrixAutoUpdate = false;
     this.scene.add(mesh);
     const midLat = item.midLat, midLon = item.midLon;
-    const elev = this.world.effectiveElevation(midLat, midLon) + 0.08;
+    const elev = this.world.effectiveElevation(midLat, midLon) + 0.10;
+    // Геодезическая дуга end1 -> end2 в единичных векторах ECEF (slerp):
+    // по ней каждый кадр строится лента ВПП в локальных координатах сцены.
+    const lat1 = r[RW.LAT1] * DEG, lon1 = r[RW.LON1] * DEG;
+    const lat2 = r[RW.LAT2] * DEG, lon2 = r[RW.LON2] * DEG;
+    const u1x = Math.cos(lat1) * Math.cos(lon1), u1y = Math.cos(lat1) * Math.sin(lon1), u1z = Math.sin(lat1);
+    const u2x = Math.cos(lat2) * Math.cos(lon2), u2y = Math.cos(lat2) * Math.sin(lon2), u2z = Math.sin(lat2);
+    const om = Math.acos(clamp(u1x * u2x + u1y * u2y + u1z * u2z, -1, 1));
+    const sinOm = Math.sin(om);
+    const nPts = RWY_SEG + 1;
+    const unitPts = new Float64Array(nPts * 3);
+    for (let i = 0; i < nPts; i++) {
+      const t = i / RWY_SEG;
+      let w1, w2;
+      if (sinOm < 1e-9) { w1 = 1 - t; w2 = t; }
+      else { w1 = Math.sin((1 - t) * om) / sinOm; w2 = Math.sin(t * om) / sinOm; }
+      let x = w1 * u1x + w2 * u2x, y = w1 * u1y + w2 * u2y, z = w1 * u1z + w2 * u2z;
+      const il = 1 / Math.hypot(x, y, z);
+      unitPts[i * 3] = x * il; unitPts[i * 3 + 1] = y * il; unitPts[i * 3 + 2] = z * il;
+    }
     const obj = {
       i: item.i, r, mesh, geo, mat, tex, midLat, midLon, elev, widthM, lengthM,
-      tLat: r[RW.LAT1], tLon: r[RW.LON1], oLat: r[RW.LAT2], oLon: r[RW.LON2],
+      unitPts, centerBuf: new Float64Array(nPts * 3),
     };
-    mesh.matrixAutoUpdate = false;
     return obj;
   }
 
@@ -789,6 +862,10 @@ export class Scene3D {
     const near = this.world.runwaysNear(lat, lon, rwyRadius).slice(0, 140);
     const wanted = new Set();
     for (const item of near) {
+      if (!this.world.isDemLoaded(item.midLat, item.midLon)) {
+        this.world.requestDemTileFor(item.midLat, item.midLon);
+        continue;                          // ВПП появится после загрузки DEM-тайла
+      }
       wanted.add(item.i);
       if (!this.runwayMeshes.has(item.i)) {
         this.runwayMeshes.set(item.i, this._createRunwayMesh(item));
@@ -806,6 +883,10 @@ export class Scene3D {
     const aps = this.world.airportsNear(lat, lon, labelRadius, 26);
     const wantedLabels = new Set();
     for (const it of aps) {
+      if (!this.world.isDemLoaded(it.a[2], it.a[3])) {
+        this.world.requestDemTileFor(it.a[2], it.a[3]);
+        continue;                          // подпись появится после загрузки DEM-тайла
+      }
       wantedLabels.add(it.i);
       if (!this.labelSprites.has(it.i)) {
         this.labelSprites.set(it.i, this._createLabelSprite(it.a, it.i));
@@ -820,21 +901,36 @@ export class Scene3D {
   }
 
   _updateDynamicPositions() {
-    const A = this._tmpA, B = this._tmpB;
+    const A = this._tmpA;
+    const b = this.basis, o = this.origin;
     for (const obj of this.runwayMeshes.values()) {
-      // концы полосы в локальных координатах
-      this.geoToLocal(obj.tLat, obj.tLon, obj.elev, A);
-      this.geoToLocal(obj.oLat, obj.oLon, obj.elev, B);
-      const dx = B.x - A.x, dz = B.z - A.z;
-      const m = obj.mesh;
-      m.position.set((A.x + B.x) * 0.5, (A.y + B.y) * 0.5, (A.z + B.z) * 0.5);
-      const rotY = Math.atan2(-dx, -dz);
-      m.rotation.set(0, rotY, 0);
-      m.updateMatrix();
+      // Лента ВПП по геодезической дуге: центры сегментов -> смещение на пол-ширины.
+      const u = obj.unitPts, cb = obj.centerBuf, n = RWY_SEG + 1;
+      const rad = EARTH_R + obj.elev;
+      for (let i = 0; i < n; i++) {
+        const dx = u[i * 3] * rad - o.x, dy = u[i * 3 + 1] * rad - o.y, dz = u[i * 3 + 2] * rad - o.z;
+        cb[i * 3] = dx * b.ex + dy * b.ey + dz * b.ez;
+        cb[i * 3 + 1] = dx * b.ux + dy * b.uy + dz * b.uz;
+        cb[i * 3 + 2] = -(dx * b.nx + dy * b.ny + dz * b.nz);
+      }
+      const pos = obj.geo.attributes.position.array;
+      const half = obj.widthM * 0.5;
+      for (let i = 0; i < n; i++) {
+        const ip = i > 0 ? i - 1 : i, inx = i < n - 1 ? i + 1 : i;
+        const tx0 = cb[inx * 3] - cb[ip * 3], tz0 = cb[inx * 3 + 2] - cb[ip * 3 + 2];
+        const tl = Math.hypot(tx0, tz0) || 1;
+        const tx = tx0 / tl, tz = tz0 / tl;
+        const rx = -tz, rz = tx;                 // перпендикуляр вправо по ходу end1 -> end2
+        const cx = cb[i * 3], cy = cb[i * 3 + 1], cz = cb[i * 3 + 2];
+        const kL = i * 6, kR = kL + 3;
+        pos[kL] = cx - rx * half; pos[kL + 1] = cy; pos[kL + 2] = cz - rz * half;
+        pos[kR] = cx + rx * half; pos[kR + 1] = cy; pos[kR + 2] = cz + rz * half;
+      }
+      obj.geo.attributes.position.needsUpdate = true;
     }
     for (const sp of this.labelSprites.values()) {
-      const u = sp.userData;
-      this.geoToLocal(u.lat, u.lon, u.elev, A);
+      const uu = sp.userData;
+      this.geoToLocal(uu.lat, uu.lon, uu.elev, A);
       sp.position.set(A.x, A.y, A.z);
     }
   }

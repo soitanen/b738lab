@@ -152,6 +152,8 @@ async function selectStart(start) {
   activeStart = Object.assign({}, start);
   while (simFix.busy) await new Promise((r) => setTimeout(r, 10));
   selectingStart = true;
+  // Сначала догружаем DEM-тайл выбранной точки (1', 10° тайлы), потом переставляем мир.
+  try { await scene.world.ensureDemForPoint(start.lat, start.lon); } catch (e) { /* ok */ }
   scene.setStart(start);
   simFix.awaiting = false;
   simFix.done = false;

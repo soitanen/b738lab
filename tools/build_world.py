@@ -3,7 +3,8 @@
 Build compact "real world" assets for the B738 Lab 3D scene.
 
 Inputs (raw, not stored in the repository):
-  <raw>/ETOPO5.DAT                       - NOAA ETOPO5 5' global relief (18.6 MB)
+  <raw>/ETOPO_2022_v1_60s_N90W180_surface.tif - NOAA NCEI ETOPO 2022 v1 60s (1') surface
+                                               elevation GeoTIFF (~444 MB, public domain)
   <raw>/zones/{eur,noa,soa,sas}/*.shp    - VMAP0 shapefiles by continental zone
                                            (GIS-Lab conversion of NGA VMAP0)
 
@@ -13,7 +14,8 @@ Project inputs:
 
 Outputs (default: web/world/):
   meta.json          - grid parameters, start position (UUEE RWY 24C), layer map
-  dem.bin.gz         - uint8 global DEM, 5 arcmin grid, elevation = value * 30 m
+  dem/d_XX_YY.bin.gz - 648 DEM tiles 10x10 deg, 601x601 uint8 each (1' nodes,
+                       edges shared between neighbouring tiles), elevation = value * step_m
   airports.json.gz   - [icao, name, lat, lon, elev_m]
   runways.json.gz    - [lat1, lon1, lat2, lon2, width_m, surface, shoulder, smooth,
                         cl_lights, edge_lights, auto_dist, num1, num2,
@@ -24,7 +26,7 @@ Outputs (default: web/world/):
 Run:
   python tools/build_world.py --raw <raw_dir> --out web/world
 
-Dependencies: numpy, pyshp, shapely (see tools/requirements.txt).
+Dependencies: numpy, pyshp, shapely, tifffile (see tools/requirements.txt).
 """
 import argparse
 import gzip
@@ -280,15 +282,86 @@ def build_airports_runways(root, out, zones=None):
 # DEM
 # ----------------------------------------------------------------------------
 
-def build_dem(raw, out):
-    src = os.path.join(raw, "ETOPO5.DAT")
-    a = np.fromfile(src, dtype=">i2").reshape(2160, 4320)   # row 90N.., col lon 0..360
-    a = np.roll(a, 2160, axis=1)                            # lon -180..180
-    # ETOPO5 native 5 arcmin grid, 2160 rows (N->S) x 4320 cols (W->E).
-    # sea / below-sea-level -> 0; quantize land heights to 30 m steps (0..255).
-    q = np.clip(np.round(a / 30.0), 0, 255).astype(np.uint8)
-    gzip_save(q.tobytes(), os.path.join(out, "dem.bin.gz"))
-    log(f"DEM: {q.shape[1]}x{q.shape[0]} (5'), max {int(q.max()) * 30} m, gz {os.path.getsize(os.path.join(out, 'dem.bin.gz')) // 1024} KB")
+def build_dem(raw, out, dem_src=""):
+    """ETOPO 2022 v1 60" (1') surface GeoTIFF -> 648 tiles 10x10 degrees, 601x601 uint8 gzip.
+
+    Источник — сетка ячеек 21600x10800 (центры ячеек). Узлы нашей сетки 1'
+    (21601x10801, включая границы) получаются билинейной интерполяцией
+    (усреднение соседних ячеек). Каждый тайл 10x10 градусов хранит 601x601
+    отсчётов включая обе граничные строки/столбца, поэтому соседние тайлы
+    имеют одинаковые граничные отсчёты (шва нет).
+    """
+    import tifffile
+    src = dem_src or os.path.join(raw, "ETOPO_2022_v1_60s_N90W180_surface.tif")
+    if not os.path.exists(src):
+        raise FileNotFoundError(
+            "ETOPO 2022 60s GeoTIFF not found: " + src + "\n"
+            "Download: https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/"
+            "ETOPO_2022_v1_60s_N90W180_surface.tif")
+    t0 = time.time()
+    arr = tifffile.imread(src)
+    if arr.ndim != 2:
+        raise ValueError("unexpected DEM shape: %r" % (arr.shape,))
+    H, W = arr.shape          # 10800 x 21600 (cell-registered, N->S, W->E)
+    if not np.isfinite(arr).all():
+        arr = np.nan_to_num(arr, copy=True, nan=0.0, posinf=0.0, neginf=0.0)
+    max_elev = float(np.max(arr))
+    step = max(30, int(math.ceil(max_elev / 255.0)))
+    log(f"DEM source: {W}x{H} float32, max {max_elev:.1f} m -> step {step} m")
+
+    # Глобальная сетка узлов 1' (21601 x 10801), север->юг, запад->восток.
+    # Узел (i, j) = 90 - i/60, -180 + j/60; для внутренних узлов это среднее
+    # 4 соседних ячеек-центров; по долготе замыкается через 180-й меридиан.
+    nrows, ncols = H + 1, W + 1
+    G = np.empty((nrows, ncols), dtype=np.uint8)
+    half = np.float32(0.5)
+    BLOCK = 300
+    for i0 in range(0, nrows, BLOCK):
+        i1 = min(nrows, i0 + BLOCK)
+        k = i1 - i0
+        blk = np.empty((k, W), dtype=np.float32)
+        for idx, i in enumerate(range(i0, i1)):
+            if i == 0:
+                blk[idx] = arr[0]
+            elif i == H:
+                blk[idx] = arr[H - 1]
+            else:
+                np.add(arr[i - 1], arr[i], out=blk[idx])
+                blk[idx] *= half
+        vals = np.empty((k, ncols), dtype=np.float32)
+        edge = (blk[:, -1] + blk[:, 0]) * half      # долгота 180 = -180
+        vals[:, 0] = edge
+        vals[:, -1] = edge
+        np.add(blk[:, :-1], blk[:, 1:], out=vals[:, 1:-1])
+        vals[:, 1:-1] *= half
+        G[i0:i1, :] = np.clip(np.rint(vals / step), 0, 255).astype(np.uint8)
+    del arr
+
+    # Нарезка на тайлы 10x10 градусов: 36 x 18 = 648 файлов, 601x601 (с общими краями)
+    ddir = os.path.join(out, "dem")
+    os.makedirs(ddir, exist_ok=True)
+    for f in os.listdir(ddir):
+        if f.startswith("d_") and f.endswith(".bin.gz"):
+            os.remove(os.path.join(ddir, f))
+    total = 0
+    n = 0
+    for iy in range(18):
+        lat0 = -90.0 + iy * 10.0
+        lat_top = lat0 + 10.0
+        row_top = int(round((90.0 - lat_top) * 60.0))
+        for ix in range(36):
+            col0 = ix * 600
+            tile = np.ascontiguousarray(G[row_top:row_top + 601, col0:col0 + 601])
+            gz = gzip.compress(tile.tobytes(), compresslevel=9, mtime=0)
+            with open(os.path.join(ddir, f"d_{ix:02d}_{iy:02d}.bin.gz"), "wb") as f:
+                f.write(gz)
+            total += len(gz)
+            n += 1
+    old = os.path.join(out, "dem.bin.gz")
+    if os.path.exists(old):
+        os.remove(old)
+    log(f"DEM tiles: {n} x 601x601, {total / 1048576:.2f} MB gz, step {step} m, max {int(max_elev)} m ({time.time() - t0:.1f}s)")
+    return {"tiles": n, "bytes": total, "step_m": step, "max_m": int(max_elev)}
 
 
 # ----------------------------------------------------------------------------
@@ -617,19 +690,25 @@ def build_vmap0(raw, out, zones, allowed_tiles=None):
 # meta.json
 # ----------------------------------------------------------------------------
 
-def write_meta(out, start, vmap_stats):
+def write_meta(out, start, vmap_stats, dem_stats):
     meta = {
         "format": 1,
-        "attribution": "Terrain: NOAA ETOPO5 (public domain); map: NGA VMAP0 via GIS-Lab; runways: rwy.dat; airports: Airports.txt",
+        "attribution": "Terrain: NOAA NCEI ETOPO 2022 v1 60s surface (public domain); map: NGA VMAP0 via GIS-Lab; runways: rwy.dat; airports: Airports.txt",
         "dem": {
-            "file": "dem.bin.gz",
-            "encoding": "gzip uint8 row-major north->south, lon -180..180",
-            "width": 4320,
-            "height": 2160,
+            "dir": "dem/",
+            "encoding": "gzip uint8 row-major north->south, 601x601 per 10-deg tile, edges included",
+            "source": "NOAA NCEI ETOPO 2022 v1 60s surface elevation (1 arcmin, WGS84, cell-registered -> 1' nodes)",
+            "tile_deg": 10,
             "lon0": -180.0,
             "lat0": -90.0,
-            "cell_deg": 1.0 / 12.0,
-            "step_m": 30,
+            "cols": 36,
+            "rows": 18,
+            "samples_per_tile": 601,
+            "cells_per_deg": 60,
+            "step_deg": 1.0 / 60.0,
+            "step_m": dem_stats["step_m"],
+            "max_m": dem_stats.get("max_m"),
+            "tiles": dem_stats.get("tiles", 648),
         },
         "airports": "airports.json.gz",
         "runways": "runways.json.gz",
@@ -658,11 +737,12 @@ def main():
     ap = argparse.ArgumentParser(description="Build compact world assets for B738 Lab")
     ap.add_argument("--root", default=root_default, help="project root (Airports.txt, rwy.dat)")
     ap.add_argument("--raw", default=os.environ.get("B738_WORLD_RAW", os.path.join(here, "raw")),
-                    help="directory with ETOPO5.DAT and zones/")
+                    help="directory with ETOPO_2022_v1_60s_N90W180_surface.tif and zones/")
     ap.add_argument("--out", default=os.path.join(root_default, "web", "world"))
     ap.add_argument("--zones", default=",".join(ZONES), help="comma-separated zones to process")
     ap.add_argument("--tiles", default="", help="debug: comma-separated ix_iy tiles to keep (e.g. 21_14)")
     ap.add_argument("--skip-dem", action="store_true")
+    ap.add_argument("--dem-src", default="", help="путь к ETOPO_2022_v1_60s_N90W180_surface.tif")
     ap.add_argument("--skip-vmap", action="store_true")
     ap.add_argument("--skip-ap", action="store_true")
     args = ap.parse_args()
@@ -677,8 +757,19 @@ def main():
             allowed.add((int(a), int(b)))
 
     t0 = time.time()
+    dem_stats = None
     if not args.skip_dem:
-        build_dem(args.raw, args.out)
+        dem_stats = build_dem(args.raw, args.out, args.dem_src)
+    if dem_stats is None:
+        # сохранить параметры уже собранного DEM (для --skip-dem)
+        dem_stats = {"step_m": 35, "max_m": 8849, "tiles": 648}
+        old_meta = os.path.join(args.out, "meta.json")
+        if os.path.exists(old_meta):
+            try:
+                dm = json.load(open(old_meta, encoding="utf-8")).get("dem", {})
+                dem_stats.update({k: dm[k] for k in ("step_m", "max_m", "tiles") if k in dm})
+            except Exception:
+                pass
     if args.skip_ap:
         start = {"icao": "UUEE", "name": "SHEREMETYEVO", "runway": "24C",
                  "lat": 55.9780222, "lon": 37.4418861, "elevation_m": 192.0,
@@ -691,7 +782,7 @@ def main():
         vstats = {"files": len(files), "bytes": sum(os.path.getsize(os.path.join(vdir, f)) for f in files)}
     else:
         vstats = build_vmap0(args.raw, args.out, zones, allowed)
-    write_meta(args.out, start, vstats)
+    write_meta(args.out, start, vstats, dem_stats)
     log(f"Done in {time.time() - t0:.1f}s -> {args.out}")
 
 

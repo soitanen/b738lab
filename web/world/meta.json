@@ -1,15 +1,21 @@
 {
   "format": 1,
-  "attribution": "Terrain: NOAA ETOPO5 (public domain); map: NGA VMAP0 via GIS-Lab; runways: rwy.dat; airports: Airports.txt",
+  "attribution": "Terrain: NOAA NCEI ETOPO 2022 v1 60s surface (public domain); map: NGA VMAP0 via GIS-Lab; runways: rwy.dat; airports: Airports.txt",
   "dem": {
-    "file": "dem.bin.gz",
-    "encoding": "gzip uint8 row-major north->south, lon -180..180",
-    "width": 4320,
-    "height": 2160,
+    "dir": "dem/",
+    "encoding": "gzip uint8 row-major north->south, 601x601 per 10-deg tile, edges included",
+    "source": "NOAA NCEI ETOPO 2022 v1 60s surface elevation (1 arcmin, WGS84, cell-registered -> 1' nodes)",
+    "tile_deg": 10,
     "lon0": -180.0,
     "lat0": -90.0,
-    "cell_deg": 0.08333333333333333,
-    "step_m": 30
+    "cols": 36,
+    "rows": 18,
+    "samples_per_tile": 601,
+    "cells_per_deg": 60,
+    "step_deg": 0.016666666666666666,
+    "step_m": 32,
+    "max_m": 8157,
+    "tiles": 648
   },
   "airports": "airports.json.gz",
   "runways": "runways.json.gz",

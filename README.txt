@@ -19,7 +19,10 @@ JSBSim вшит в exe, интерфейс — в папке web/ (three.js ле
 
 3D-мир (реальный рельеф и карта):
   В 3D-виде самолёт находится в реальном пространстве:
-  - рельеф: NOAA ETOPO5, 5', компактный DEM в web/world/dem.bin.gz (~1 МБ);
+  - рельеф: NOAA NCEI ETOPO 2022 v1 60″ (1′), 648 тайлов 10°×10° в
+    web/world/dem/ (~16 МБ gzip; 601×601 uint8, шаг 32 м, 0…8160 м);
+    тайлы грузятся по мере полёта, граничные отсчёты соседних тайлов
+    общие (совпадают бит-в-бит) — на стыках нет швов и ступенек;
   - карта: NGA VMAP0 (тайлы 10°×10° в web/world/vmap0/, ~26 МБ);
   - аэропорты: Airports.txt (17 158), ВПП: rwy.dat (37 906);
   - старт по умолчанию: аэропорт Шереметьево (UUEE), ВПП 24C
@@ -40,5 +43,5 @@ JSBSim вшит в exe, интерфейс — в папке web/ (three.js ле
     МАГ и склонение WMM2025;
   - камера: мышь — обзор, колесо — приближение (до 45 км);
   - сборка мировых данных: tools/build_world.py (см. tools/README.md).
-  Источники: NOAA ETOPO5 (public domain), NGA VMAP0 / GIS-Lab,
-  NOAA NCEI World Magnetic Model 2025 (WMM2025, public domain).
+  Источники: NOAA NCEI ETOPO 2022 v1 (60s surface, public domain),
+  NGA VMAP0 / GIS-Lab, NOAA NCEI World Magnetic Model 2025 (WMM2025, public domain).
